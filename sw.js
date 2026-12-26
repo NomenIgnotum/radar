@@ -1,13 +1,13 @@
 // Legt das Programm am Gerät ab. Danach kommt jede Datei von dort, ins Netz geht nichts mehr.
 // Nur nach einer neuen Fassung dieser einen Datei sieht der Browser selbst nach. Übernommen wird sie auf Wunsch.
 "use strict";
-const FASSUNG = "0d38 0de6";
+const FASSUNG = "9e62 a01f";
 const DATEIEN = {
   "app.webmanifest": "vGfWLNiHxEpDpyU/PU0W5YYEO/NxyScr5tEvKQA9Lgs=",
   "bild-180.png": "2Rc1r5Vb/v9sfs+V7Tomeg5xQKrIK+SpbcCUNxoxzIk=",
   "bild-192.png": "mMNZt8gtuyQw9RL1WjFArl29VIaaZePhRR08hSlLvvs=",
   "bild-512.png": "/oFEq5Rt9K9Fn+o5sUI4q02/LWYK44/Lb4rdqR2WcR0=",
-  "index.html": "2RaG/UVKF7Q9FXvXmBdAQThszTsF7MIYx+v+C/Os7lI=",
+  "index.html": "bmjxR66A1A6oSGgkFDGKh9KDRawq0ip2XiB9fRZ1yX0=",
   "programm/ansichten.js": "KOIV1GZDiLI/ByJAwNgFTVFR+gv+sb4BoYKuWFzXUmU=",
   "programm/app.js": "oEwqG5sRJGSxCzHSz+4/Sh/oWmQtif2jPrzJIEbaQ6E=",
   "programm/bausteine.js": "MdcVQZ2eH3Vxj4EAE/v+VKPIul/9oWqYBkJC4QMh5q0=",
@@ -24,7 +24,7 @@ const DATEIEN = {
   "programm/recht.js": "zPcOkVl7dXTEQ/wucp9+jaRQ6hDCknCRs9d5gP6C2k4=",
   "programm/regeln.js": "c2OZSEBA1vzCCmFINkL3z+IrKpq7uOvSveLNf2BXcd0=",
   "programm/schloss.js": "mO9ekIDVvxFtUrwmX3MPgMl4YDxZM1Efjj46xFR81hU=",
-  "programm/stil.css": "EeR0PuMKs8bEFO8UVs6j+E8UB9ingPyfG96Y1ql0aV4=",
+  "programm/stil.css": "fix/hj7GJlboRbpxIXMKlTieAGr4xcFLn7NEJ3lddIU=",
   "programm/zeichen.js": "Om4NubUF28U5piz3skCL2TtSsfaigm0TKzMIfRTAdow="
 }; // Name und Prüfsumme (SHA-256)
 const LAGER = "programm-" + FASSUNG, WURZEL = new URL("./", self.location.href);

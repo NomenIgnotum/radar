@@ -706,7 +706,7 @@ body:has(.kv-wahl:not(:empty)) .wolke { bottom: calc(max(calc(var(--sicher-unten
   .gruppe > h2:not(.stufe), .nu-kopf { flex-wrap: wrap; }
   .gruppe > h2 small { margin-left: 0; white-space: normal; }
   .treffer .bild { grid-row: auto; margin-bottom: 0.25rem; }
-  .tr-datum { white-space: normal; }
+  .tr-datum, .tr-marken span { white-space: normal; }
   .tr-betrag, .paar dd { text-align: left; }
   .stichtag { flex-direction: column; gap: 0; }
   .fr-tag { display: flex; align-items: baseline; gap: 0.375rem; }
