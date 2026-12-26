@@ -128,7 +128,7 @@
   function kopf(o) {
     const s = stichtag(o);
     return `<header class="ob-kopf"><h1>${t(o.adresse)}</h1><p class="ob-ort">${t(plzOrt(o))}</p><p class="ob-kurz">${t(o.titel + " · " + o.kurz)}</p>
-      ${s.datum ? `<p class="ob-tag"><b>${s.vor}${H.termin(s.datum)}</b><span>${H.abstand(s.datum)}</span></p>` : ""}</header>`;
+      ${s.datum ? `<p class="ob-tag"><b>${s.vor}${H.termin(s.datum)}</b><span>${H.abstand(s.datum)}</span></p>` : ""}${P.imKopf?.(o) || ""}</header>`;
   }
   function preis(o) {
     const b = H.band(o), fehlt = b.mein.wert == null, ziel = P.wohin?.(o);
@@ -242,9 +242,9 @@
   // ---------- PC: Seitenleiste und Mitte ----------
   const mitTreffern = () => ["heute", "treffer", "fristen"].includes(S.jetzt.basis);
   function seitenleiste() {
-    const punkt = (id, n) => `<a href="#" data-geh="${id}"${S.jetzt.basis === id ? ' aria-current="page"' : ""}>${Z(id === "einstellungen" ? "zahnrad" : id, "", tagZeichen())}<span>${n}</span></a>`;
+    const punkt = (id, n, zahl) => `<a href="#" data-geh="${id}"${S.jetzt.basis === id ? ' aria-current="page"' : ""}>${Z(id === "einstellungen" ? "zahnrad" : id, "", tagZeichen())}<span>${n}</span>${zahl === undefined ? "" : `<span class="zahl">${zahl}</span>`}</a>`;
     return `<p class="sl-tag">${H.datumLang(S.D.heute).split(", ").map(x => `<span>${x}</span>`).join("")}</p>
-      <div class="sl-teil">${BEREICHE.map(([id, n]) => punkt(id, n)).join("")}</div>
+      <div class="sl-teil">${[...BEREICHE, ...(P.bereiche?.() || [])].map(([id, n, zahl]) => punkt(id, n, zahl)).join("")}</div>
       ${S.D.profile.length ? `<h2>Suchprofile</h2><div class="sl-teil" role="group" aria-label="Suchprofil">${profile().map(([id, n]) => `<button type="button" data-tu="profil" data-wert="${t(id ?? "")}" aria-pressed="${mitTreffern() && S.profil === id}"><span>${t(n)}</span><span class="zahl">${profilZahl(id)}</span></button>`).join("")}</div>` : ""}
       <div class="sl-teil unten"><div class="sl-speichern" id="speichern"></div>${punkt("einstellungen", "Einstellungen")}<button type="button" data-tu="sperren">${Z("schloss")}<span>Sperren</span></button></div><p class="sl-stand">${t(datenStand()).replace(`${NB}· `, "<br>")}</p>`;
   }

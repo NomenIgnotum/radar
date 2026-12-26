@@ -280,7 +280,7 @@
       gericht: e.gericht, az: e.az, saal: saalVon(e.saal), grundbuch: { kg: (e.kg || "").replace(/^\s*KG\s+/i, "") || null, ez: ohneRest(e.ez), blnr: ohneRest(e.blnr) }, termin: f.phase === "offen" ? e.termin : null, terminAlt: e.termin_alt, vadium: e.vadium || null,
       link: `https://edikte.justiz.gv.at/edikte/ex/exedi3.nsf/alldoc/${f.jetzt.id}!OpenDocument`, lage: l, gebietOffen: !!pruefung.gebietOffen, weit: !!pruefung.weit, km: pruefung.km, nahe: pruefung.nahe, offen: pruefung.offen, fakten, wfl: fl.wfl, gfl: fl.gfl, grundGeteilt: fl.geteilt, flaechen: fl.alle,
       status: notiz.status || null, notiz: notiz.notiz || "", gelesen: akte?.gelesen || null, bilder: akte?.bilder || [], klein: akte?.klein || null, lasten: lastenVon(e), zweck: profil.zweck, erstmals: e.erstmals,
-      dokumente: (akte?.dokumente || []).map(d => ({ id: d.id, seiten: d.seiten })), luecken: [...new Set(akte?.fehler || [])], anhaenge: Object.fromEntries(Object.entries(e.anhaenge || {}).map(([k, v]) => [k, v.length])),
+      geprueft: akte?.geprueft?.punkte || [], dokumente: (akte?.dokumente || []).map(d => ({ id: d.id, seiten: d.seiten })), luecken: [...new Set(akte?.fehler || [])], anhaenge: Object.fromEntries(Object.entries(e.anhaenge || {}).map(([k, v]) => [k, v.length])),
     };
     o.verfahren = f.phase === "anbot" ? "Anbot" : f.phase === "ueberbot" ? "Überbot" : f.jetzt.art === "Verschiebung" ? "Verschiebung" : "Versteigerung";
     o.besichtigung = besichtigungVon(e, heute); const teil = teilVon(e, art); o.anteil = nurTeil(teil) ? teilText(teil) : null;
@@ -313,6 +313,7 @@
     const f = o.fakten, aus = [], wohnung = o.art === "wohnung", grund = o.art === "grund";
     const dazu = (gruppe, name, x, wert, immer = true) => { if (x) aus.push({ gruppe, name, wert: wert ?? String(x.w), quelle: quelle(x), stand: x.st || GEFUNDEN, zitat: x.z }); else if (immer) aus.push({ gruppe, name, wert: OFFEN, quelle: "", stand: OFFEN }); };
     const A = "Objekt", B = "Recht und Nutzung", C = "Haus und Kosten";
+    for (const p of o.geprueft) dazu("Genau gelesen", p.thema, p.w && p); // mit /gutachten nachgelesen, siehe abruf/vertieft.py
     if (!grund) {
       dazu(A, "Räume", f.zimmer, f.zimmer && zimmerText(f.zimmer) + (f.zimmer.gezaehlt ? ", aus der Raumliste gezählt" : ""));
       if (wohnung) { dazu(A, "Lage im Haus", f.stock, f.stock && f.stock.w); dazu(A, "Lift", f.lift); }

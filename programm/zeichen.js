@@ -16,6 +16,7 @@
       `<text x="12" y="18.6" text-anchor="middle" font-size="10" font-weight="700" fill="#000" stroke="none" style="font-family:var(--schrift);letter-spacing:-.03em">${tag}</text>`),
     treffer: () => stanze('<path d="M10.6 3.1a2.1 2.1 0 0 1 2.8 0l7.7 6.9c.8.7.3 2-.7 2h-.9v6.7a2.3 2.3 0 0 1-2.3 2.3H6.8a2.3 2.3 0 0 1-2.3-2.3V12h-.9c-1 0-1.5-1.3-.7-2z"/>',
       '<path d="M9.6 21.5v-5a1.3 1.3 0 0 1 1.3-1.3h2.2a1.3 1.3 0 0 1 1.3 1.3v5z" fill="#000" stroke="none"/>'),
+    vergleich: () => '<g fill="currentColor" stroke="none"><rect x="2.6" y="3.4" width="8.4" height="17.2" rx="2.4"/><rect x="13" y="3.4" width="8.4" height="17.2" rx="2.4"/></g>',
     fristen: () => stanze('<circle cx="12" cy="12" r="9.7"/>', '<path d="M12 6.6V12l3.7 2.4"/>'),
     archiv: () => '<g fill="currentColor" stroke="none"><rect x="2.4" y="3.8" width="19.2" height="5" rx="1.7"/><path fill-rule="evenodd" d="M3.9 10.3h16.2v6.9a3.2 3.2 0 0 1-3.2 3.2H7.1a3.2 3.2 0 0 1-3.2-3.2zm5.9 2.3a.95.95 0 0 0 0 1.9h4.4a.95.95 0 0 0 0-1.9z"/></g>',
 
