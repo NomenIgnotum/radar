@@ -59,6 +59,8 @@
   --beruehrt: #efeff3;
   --segment: #ffffff;
   --rot: #cf1128;
+  --rot-fuell: rgba(207, 17, 40, 0.08);
+  --orange-fuell: rgba(197, 83, 0, 0.08);
   --orange: #c55300;
 
   /* Preisband */
@@ -112,6 +114,8 @@
   --beruehrt: #2f2f33;
   --segment: #636366;
   --rot: #ff7a7d;
+  --rot-fuell: rgba(255, 122, 125, 0.16);
+  --orange-fuell: rgba(255, 160, 86, 0.16);
   --orange: #ffa056;
   --spur: #48484d;
   --zone: #143f6e;
@@ -300,6 +304,15 @@ ul.zellen, dl.zellen, div.zellen { overflow: hidden; }
 .tr-datum { white-space: nowrap; }
 .status-marke { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--akzent-text); font-size: var(--g-3); font-weight: 600; white-space: nowrap; }
 .status-marke .z { width: 1rem; height: 1rem; }
+/* Vermietet: neutral bei befristet, rot bei unbefristet, bei ungeklärt ist nur das Zeichen orange (als Schrift zu wenig Kontrast) */
+.mietmarke, .tr-kopf > .mietmarke { display: inline-flex; align-items: flex-start; gap: 0.3125rem; justify-self: start; max-width: 100%; padding: 0.1875rem 0.5rem 0.1875rem 0.375rem; border-radius: 0.5rem; background: var(--fuell); color: var(--text); font-size: var(--g-3); font-weight: 600; line-height: 1.35; }
+.mietmarke.unbefristet, .tr-kopf > .mietmarke.unbefristet { background: var(--rot-fuell); color: var(--rot); }
+.mietmarke.offen, .tr-kopf > .mietmarke.offen { background: var(--orange-fuell); }
+.mietmarke.offen .z { color: var(--orange); }
+.mietmarke .z { flex: none; width: 1rem; height: 1rem; margin-top: 0.0625rem; }
+.treffer > .mietmarke { grid-column: 1 / -1; margin-top: 0.625rem; }
+.ob-kopf .mietmarke { display: flex; width: fit-content; margin-top: 0.625rem; font-size: var(--g-2); }
+.tr-kopf > .mietmarke { margin-top: 0.125rem; }
 .tr-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem; grid-column: 1 / -1; margin-top: 0.75rem; }
 .tr-band .bd-skala:last-child { margin-right: 2.125rem; }
 .tr-betrag { min-width: 5rem; font-weight: 600; text-align: right; white-space: nowrap; }

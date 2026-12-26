@@ -3,7 +3,7 @@
   "use strict";
   const B = window.BAU, H = window.HILFE, Z = window.ZEICHEN, RECHT = window.RECHT, P = window.PLATZ;
   const { S, NB, t, BREIT, versteckt, mehrzahl, objekt, plzOrt, adresseVoll, statusName, istChance, stichtag, statusMarke, betrag, lagefeld, ortsname, jpeg, vorschaubild, bandBild, preisband, LEGENDE,
-    zuschlagZeile, bedingung, trefferZeile, fristListe, paar, gruppe, meldung, weiter, hinaus, handlung, segmente } = B;
+    zuschlagZeile, bedingung, trefferZeile, mietmarke, fristListe, paar, gruppe, meldung, weiter, hinaus, handlung, segmente } = B;
 
   const BEREICHE = [["heute", "Heute"], ["treffer", "Treffer"], ["fristen", "Fristen"], ["archiv", "Archiv"]];
   const TITEL = { heute: "Heute", treffer: "Treffer", fristen: "Fristen", archiv: "Archiv", einstellungen: "Einstellungen" };
@@ -22,7 +22,8 @@
   const reihenfolge = () => [...gruppen().flatMap(g => g.objekte), ...(S.offen.has("weit") ? weite() : [])];
   const profilZahl = id => S.D.objekte.filter(o => !id || o.profil === id).length;
   const sichtZahl = sicht => S.D.objekte.filter(o => imProfil(o) && (sicht === "chancen") === istChance(o)).length;
-  const ausgeschieden = () => S.D.ausgeschieden.filter(imProfil);
+  // Unter „Alle“ steht jedes Objekt einmal, auch wenn es bei mehreren Suchprofilen ausgeschieden ist
+  const ausgeschieden = () => S.D.ausgeschieden.filter(imProfil).filter((a, i, l) => S.profil || l.findIndex(b => b.id === a.id) === i);
   // Am iPhone steht die Wahl des Suchprofils nur bei den Treffern. Eine Frist darf dort nie still fehlen.
   const gefiltert = f => { const o = objekt(f.id); return !!o && (!BREIT.matches || imProfil(o)); };
   const alleFristen = () => S.D.fristen.filter(gefiltert);
@@ -128,7 +129,7 @@
   function kopf(o) {
     const s = stichtag(o);
     return `<header class="ob-kopf"><h1>${t(o.adresse)}</h1><p class="ob-ort">${t(plzOrt(o))}</p><p class="ob-kurz">${t(o.titel + " · " + o.kurz)}</p>
-      ${s.datum ? `<p class="ob-tag"><b>${s.vor}${H.termin(s.datum)}</b><span>${H.abstand(s.datum)}</span></p>` : ""}${P.imKopf?.(o) || ""}</header>`;
+      ${s.datum ? `<p class="ob-tag"><b>${s.vor}${H.termin(s.datum)}</b><span>${H.abstand(s.datum)}</span></p>` : ""}${mietmarke(o)}${P.imKopf?.(o) || ""}</header>`;
   }
   function preis(o) {
     const b = H.band(o), fehlt = b.mein.wert == null, ziel = P.wohin?.(o);
@@ -288,7 +289,7 @@
   const kartenfeld = () => `<div class="karte-gross" data-karte></div>`;
   function vergleich() {
     const kopfzeile = `<div class="vg-kopf" aria-hidden="true"><span></span><span>Adresse</span><span>Stichtag</span><span class="vg-b"><i>geringstes Gebot</i><i class="vg-fest"><b class="bd-strich"></b>überbotsfest</i><i>Schätzwert</i></span><span class="r">Mein Höchstgebot</span><span>Status</span></div>`;
-    const zeile = o => { const s = stichtag(o), b = H.band(o), w = x => (x == null ? "" : H.euro(x)); return `<li><a class="vg-zeile" href="#" data-obj="${o.id}">${vorschaubild(o)}<span class="tr-kopf"><strong>${t(o.adresse)}</strong><span>${t(plzOrt(o))}</span></span>
+    const zeile = o => { const s = stichtag(o), b = H.band(o), w = x => (x == null ? "" : H.euro(x)); return `<li><a class="vg-zeile" href="#" data-obj="${o.id}">${vorschaubild(o)}<span class="tr-kopf"><strong>${t(o.adresse)}</strong><span>${t(plzOrt(o))}</span>${mietmarke(o)}</span>
         <span class="vg-tag">${s.vor}${H.termin(s.datum)}<small>${H.abstand(s.datum)}</small></span><span class="vg-b">${bandBild(b)}<small>${w(b.links.wert)}</small><small>${w(b.rechts.wert)}</small></span><span class="tr-betrag">${betrag(o)}</span>${statusMarke(o)}</a></li>`; };
     const g = gruppen();
     return `${kartenfeld()}<div class="vergleich"><div class="vg-wahl">${sichtWahl()}</div>${g.length ? kopfzeile + g.map(g => `<section><h2 class="stufe">${g.stufe ? Z(g.stufe, "st-" + g.stufe) : ""}${g.titel}<span class="zahl">${g.objekte.length}</span></h2><ul>${g.objekte.map(zeile).join("")}</ul></section>`).join("") + LEGENDE : leer()}</div>`;

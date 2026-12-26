@@ -175,6 +175,19 @@
   // Hinterlegt sind Mieten in den Einstellungen. Was am PC oder am iPhone geändert wurde, steht bei den Notizen und geht vor.
   const mietenVon = (einst, notizen) => Object.fromEntries([einst?.mieten, notizen?.mieten].flatMap(m => Object.entries(m || {}).filter(([, w]) => w > 0)));
   const ortsmiete = (l, { mieten = {} }) => (l?.gkz && ((l.wien && mieten[`90001-${l.wien}`]) || mieten[l.gkz])) || null;
+  // Vermietet: Kennzeichen für Liste, Objekt und Vergleich. Ohne Mietvertrag gibt es keines.
+  function mietlageVon(n) {
+    if (!n || !["befristet", "unbefristet", "vermietet"].includes(n.art)) return null;
+    if (n.art === "vermietet") return { art: "offen", zeichen: "ungeklaert", text: "Vermietet, Dauer ungeklärt" };
+    const sicher = n.st === "gefunden", bis = n.art === "befristet" && n.bis ? ` bis ${datumJahr(n.bis)}` : "";
+    if (!sicher) return { art: "offen", zeichen: "ungeklaert", text: `Vielleicht ${n.art} vermietet${bis}` };
+    return n.art === "befristet" ? { art: n.art, zeichen: "kalender", text: `Befristet vermietet${bis}` } : { art: n.art, zeichen: "stopp", text: "Unbefristet vermietet" };
+  }
+  // Unbefristet vermietet: Es bleibt bei der derzeitigen Miete, eine Marktmiete wäre falsch. Der Rohertrag im Gutachten geht vor, er ist sicher netto.
+  function derzeitigeMiete(fakten, wfl) {
+    const roh = fakten.bewertung?.teile?.find(x => x.k === "rohertrag"), mz = fakten.mietzins, monat = roh ? roh.w / 12 : typeof mz?.w === "number" ? mz.w : 0;
+    return monat > 0 && wfl > 0 ? { wert: Math.round(monat / wfl * 100) / 100, text: "derzeitige Miete, unbefristet", quelle: quelle(roh || mz) } : null;
+  }
   // Fürs Höchstgebot geht die Miete aus dem Gutachten vor, als Vorgabe fürs Ertragswertverfahren (markt) der eigene Wert für den Ort.
   function mieteVon(e, l, fakten, mr, einst, markt = false) {
     const g = fakten.miete, ort = ortsmiete(l, einst);
@@ -191,6 +204,9 @@
   }
 
   // ---------- Passt das Objekt zu einem Profil? ----------
+  // Ein Garten im Edikt: dann scheidet das Objekt nicht aus, nur weil das Gutachten bloß einen Balkon nennt
+  const GARTEN = /(?<!\b(?:auf|in|richtung|zum|gegen) (?:den |dem )?)\b(?:eigen|haus|wohnungs)?garten(?:anteil\p{L}*|fläche|benützung|wohnung)?(?!\p{L})/iu;
+  const gartenLautEdikt = e => GARTEN.test([e.titel, ...(e.kategorien || []), e.beschreibung].filter(Boolean).join(" . "));
   // Ergebnis: null (gehört nicht dazu) oder {aus: [Grund, Quelle] | null, offen: [...], weit}
   function pruefe(profil, f, akte) {
     const e = f.e, art = f.art, l = f.lage, fa = akte?.fakten || {}, g = imGebiet(profil.gebiet, l), offen = [];
@@ -215,7 +231,6 @@
       if (!wert) offen.push("Schätzwert");
     }
     const n = fa.nutzung;
-    if (n?.art === "unbefristet" && n.st === "gefunden" && (profil.zweck === "vermieten" || art === "wohnung")) return raus("Unbefristet vermietet", quelle(n));
     if (art === "wohnung" && (!n || n.st !== "gefunden" || n.art === "vermietet")) offen.push("Nutzung");
     if (profil.zimmerAb) {
       const z = fa.zimmer; if (!z) offen.push("Zimmer");
@@ -224,7 +239,7 @@
     if (profil.freiflaeche && profil.freiflaeche !== "egal") {
       const x = fa.freiflaeche, garten = x?.arten?.includes("Garten") || /garten/i.test(x?.w || "");
       if (!x) offen.push(profil.freiflaeche === "garten" ? "Garten" : "Balkon oder Garten");
-      else if (profil.freiflaeche === "garten" && !garten) return raus(`${x.w}, gesucht mit Garten`, quelle(x));
+      else if (profil.freiflaeche === "garten" && !garten) { if (gartenLautEdikt(e)) offen.push("Garten"); else return raus(x.arten?.length ? `Nur ${x.w} gefunden, gesucht mit Garten` : "Kein Garten laut Gutachten", quelle(x)); }
     }
     return { aus: null, offen, weit: g.ist === "weit" || g.ist === "kein Ort", km: g.km, nahe: g.ort, gebietOffen: g.ist === "offen" };
   }
@@ -301,7 +316,8 @@
     if (f.paket) o.paket = f.paket.map(t => ({ titel: titelVon(t.e, t.art), schaetzwert: t.e.schaetzwert, id: t.id }));
     if (f.phase === "anbot") { o.anbot = { bis: e.anbot_bis, ab: e.anbot_min, oeffnung: e.anbot_oeffnung || null }; o.preis.anbotAb = e.anbot_min; }
     if (f.phase === "ueberbot") { const ende = H.plus(e.bekannt, e.ueberbot_tage || 14); o.ueberbot = { bis: H.werktagDavor(ende), ende, ab: o.preis.ueberbotAb, meistbot: e.meistbot, sicherheit: Math.ceil(o.preis.ueberbotAb * 25) / 100, bekannt: e.bekannt }; }
-    if (mr) { o.mietrecht = mr; o.miete = mieteVon(e, l, fakten, mr, einst); o.nachgereiht = profil.altbau === "nachreihen" && mr.art === "richtwert"; }
+    o.mietlage = art === "grund" ? null : mietlageVon(fakten.nutzung);
+    if (mr) { o.mietrecht = mr; o.miete = o.mietlage?.art === "unbefristet" ? derzeitigeMiete(fakten, fl.wfl) : mieteVon(e, l, fakten, mr, einst); o.nachgereiht = profil.altbau === "nachreihen" && mr.art === "richtwert"; }
     const p = einst.fertig?.[f.id], r = einst.fertig ? fertig(p, !!p && p.miete !== undefined && p.miete !== (o.miete?.wert ?? null)) : RECHNUNG.rechnen(profil, o, einst); o.preis.hoechstgebot = r.hoechstgebot; if (r.fehlt) o.preis.fehlt = r.fehlt; o.rechnung = r.rechnung;
     if (mr) { // Ertragswert: am iPhone kommt der Zinssatz fertig aus dem Paket. Ältere Pakete haben keine Mietenliste, dort auch die Marktmiete.
       o.markt = { vorgabe: einst.fertig && !einst.paket?.mieten && !ortsmiete(l, einst) ? p?.markt || null : mieteVon(e, l, fakten, mr, einst, true), zins: einst.fertig ? p?.zins || null : RECHNUNG.zinsVon(l, einst), grenze: mr.art === "richtwert" ? RECHT.hoechstmiete(e.land) : null };
@@ -479,7 +495,7 @@
     if (wohnung && x.lift?.w === "kein Lift" && /[3-9]\. (?:Ober|Stock|Dach)|dachgeschoß/i.test(x.stock?.w || "")) dagegen(6, `${String(x.stock.w).replace(/(\d)\. Obergeschoß/, "$1. Stock")} ohne Lift.`);
     if (typeof x.hwb?.w === "number" && x.hwb.w >= 150) dagegen(4, `Hoher Heizwärmebedarf, ${zahl(x.hwb.w)} kWh/m².`);
     if (x.zimmer && o.offen.includes("Zimmer")) dagegen(6, `Nur ${zimmerText(x.zimmer)} gefunden, bitte prüfen.`);
-    const fehlend = o.offen.filter(k => k !== "Nutzung" && !(k === "Zimmer" && x.zimmer)); if (fehlend.length && o.gelesen) dagegen(4, `Nicht gefunden: ${fehlend.join(", ")}.`);
+    const fehlend = o.offen.filter(k => k !== "Nutzung" && k !== "Garten" && !(k === "Zimmer" && x.zimmer)); if (o.offen.includes("Garten") && o.gelesen) dagegen(9, x.freiflaeche ? "Garten nur im Edikt erwähnt, bitte prüfen." : "Garten nicht gefunden, bitte prüfen."); if (fehlend.length && o.gelesen) dagegen(4, `Nicht gefunden: ${fehlend.join(", ")}.`);
     if (!o.gelesen) dagegen(3, "Das Gutachten ist noch nicht gelesen.");
     if (typeof x.darlehen?.w === "number" && x.darlehen.anteilig) dagegen(3, `Anteil am Darlehen des Hauses: ${rund(x.darlehen.w)}.`);
     if (!minus.length && !o.ueberbot) { const b = o.besichtigung; if (!b?.von) dagegen(1, "Kein Datum für die Besichtigung."); else if (b.vorbei) dagegen(1, "Die Besichtigung ist schon vorbei."); }
@@ -563,10 +579,10 @@
     for (const f of alle) { f.phase = phase(f, heute); f.art = objektart(f.e); }
     const offene = alle.filter(f => ["offen", "anbot", "ueberbot"].includes(f.phase)); pakete(offene);
     for (const f of offene) {
-      f.lage = lageVon(f.e); f.akte = akten?.[f.nr] || null; f.aus = null; f.treffer = null;
+      f.lage = lageVon(f.e); f.akte = akten?.[f.nr] || null; f.aus = null; f.raus = []; f.treffer = null;
       for (const p of einst.profile) {
         const r = pruefe(p, f, f.akte); if (!r) continue;
-        if (!r.aus) { if (!f.treffer || (f.treffer.r.weit && !r.weit)) f.treffer = { p, r }; if (!r.weit) break; } else f.aus = f.aus || { p, r };
+        if (!r.aus) { if (!f.treffer || (f.treffer.r.weit && !r.weit)) f.treffer = { p, r }; if (!r.weit) break; } else { f.raus.push({ p, r }); f.aus = f.aus || { p, r }; }
       }
     }
     // Im Paket zählt das Objekt, das zu einem Profil passt. Stehen mehrere zur Wahl, das wertvollste.
@@ -589,9 +605,9 @@
       if (f.treffer || (notiz.status && notiz.status !== "verworfen")) {
         const t = f.treffer || { p: f.aus?.p || einst.profile.find(p => p.objekte.includes(f.art)) || einst.profile[0] || { id: "", zweck: "selbst" }, r: { offen: [], weit: false } }, o = objekt(f, t.p, t.r, f.akte, einst, notiz, heute);
         objekte.push(o); if (!o.weit) aenderungen.push(...aenderungenVon(f, o, seit, st.am));
-      } else if (f.aus && !f.aus.r.weit) {
-        const [grund, q] = f.aus.r.aus;
-        ausgeschieden.push({ id: f.id, nr: f.nr, profil: f.aus.p.id, titel: titelVon(f.e, f.art), adresse: f.e.adresse || `KG ${f.e.kg || "?"}, EZ ${f.e.ez || "?"}`, plz: f.e.plz || "", ort: f.e.ort || "", termin: f.e.termin || f.e.anbot_bis || (f.e.bekannt && H.plus(f.e.bekannt, 14)), grund, quelle: q, link: `https://edikte.justiz.gv.at/edikte/ex/exedi3.nsf/alldoc/${f.jetzt.id}!OpenDocument`, neu: !!seit && f.e.erstmals > seit.slice(0, 10) });
+      } else for (const { p, r } of f.raus) { // je Suchprofil ein eigener Grund
+        if (r.weit) continue; const [grund, q] = r.aus;
+        ausgeschieden.push({ id: f.id, nr: f.nr, profil: p.id, titel: titelVon(f.e, f.art), adresse: f.e.adresse || `KG ${f.e.kg || "?"}, EZ ${f.e.ez || "?"}`, plz: f.e.plz || "", ort: f.e.ort || "", termin: f.e.termin || f.e.anbot_bis || (f.e.bekannt && H.plus(f.e.bekannt, 14)), grund, quelle: q, link: `https://edikte.justiz.gv.at/edikte/ex/exedi3.nsf/alldoc/${f.jetzt.id}!OpenDocument`, neu: !!seit && f.e.erstmals > seit.slice(0, 10) });
       }
     }
     // Beobachtete Objekte, deren Termin vorbei ist oder deren Edikt verschwunden ist, gehen nicht still verloren

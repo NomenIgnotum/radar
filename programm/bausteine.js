@@ -25,6 +25,8 @@
   const istChance = o => !!(o.ueberbot || o.anbot);
   const stichtag = o => { const s = H.stichtag(o); return { ...s, vor: s.art === "Versteigerung" ? "" : s.art + " " }; };
   const statusMarke = o => `<span class="status-marke" data-status-von="${o.id}">${o.status ? Z(o.status) + statusName(o.status) : S.neu.has(o.id) ? "Neu" : ""}</span>`;
+  // Vermietet: Zeichen und Wort, die Farbe kommt nur dazu
+  const mietmarke = o => (o.mietlage ? `<span class="mietmarke ${o.mietlage.art}">${Z(o.mietlage.zeichen)}<span>${t(o.mietlage.text)}</span></span>` : "");
   const betrag = o => (o.preis.hoechstgebot == null ? (o.anteil ? "keines" : "offen") : H.euro(o.preis.hoechstgebot));
 
   // ---------- Lage: echte Grenzen, hervorgehoben ist der Bezirk ----------
@@ -154,7 +156,7 @@
     const s = stichtag(o), b = bedingung(o);
     return `<li class="tr-platz"><a class="treffer" href="#" data-obj="${o.id}">${vorschaubild(o)}
       <span class="tr-kopf"><strong>${t(o.adresse)}</strong><span>${t(plzOrt(o))}${o.weit && o.km ? ` · ${H.zahl(o.km)}${NB}km von ${t(o.nahe)}` : ""}</span></span>
-      <span class="tr-tag"><span class="tr-datum">${s.vor}${H.termin(s.datum)}</span>${statusMarke(o)}</span>
+      <span class="tr-tag"><span class="tr-datum">${s.vor}${H.termin(s.datum)}</span>${statusMarke(o)}</span>${mietmarke(o)}
       <span class="tr-band">${bandBild(H.band(o))}<span class="tr-betrag">${versteckt("Mein Höchstgebot ")}${betrag(o)}</span></span>${zuschlagZeile(o)}${b ? `<span class="tr-bedingung">${t(b)}</span>` : ""}
       <span class="tr-gruende">${gruende(o)}</span></a></li>`;
   }
@@ -178,6 +180,6 @@
   window.BAU = {
     S, NB, t, $, $$, BREIT, RUHIG, versteckt, mehrzahl, objekt, plzOrt, adresseVoll, artSymbol, statusName, istChance, stichtag, statusMarke, betrag,
     leinwand, form, zahlen, inWien, punkt, bezirkVon, kurzname, ortsname, treffen, lagebild, lagePlan, lagefeld, beobachte, zeichneLagen, jpeg, vorschaubild,
-    bandWerte, bandBild, preisband, LEGENDE, zuschlagZeile, bedingung, gruende, trefferZeile, fristZeile, fristListe, paar, gruppe, meldung, weiter, hinaus, handlung, segmente,
+    bandWerte, bandBild, preisband, LEGENDE, zuschlagZeile, bedingung, gruende, trefferZeile, mietmarke, fristZeile, fristListe, paar, gruppe, meldung, weiter, hinaus, handlung, segmente,
   };
 })();

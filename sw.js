@@ -1,16 +1,16 @@
 // Legt das Programm am Gerät ab. Danach kommt jede Datei von dort, ins Netz geht nichts mehr.
 // Nur nach einer neuen Fassung dieser einen Datei sieht der Browser selbst nach. Übernommen wird sie auf Wunsch.
 "use strict";
-const FASSUNG = "f752 d583";
+const FASSUNG = "46ce 675f";
 const DATEIEN = {
   "app.webmanifest": "vGfWLNiHxEpDpyU/PU0W5YYEO/NxyScr5tEvKQA9Lgs=",
   "bild-180.png": "2Rc1r5Vb/v9sfs+V7Tomeg5xQKrIK+SpbcCUNxoxzIk=",
   "bild-192.png": "mMNZt8gtuyQw9RL1WjFArl29VIaaZePhRR08hSlLvvs=",
   "bild-512.png": "/oFEq5Rt9K9Fn+o5sUI4q02/LWYK44/Lb4rdqR2WcR0=",
-  "index.html": "9g+4mHBdSYszIjJFdhAekv3OOc05hHdzVtiADxfwHm8=",
-  "programm/ansichten.js": "2i79PP1BgM9beIhIJJfd5ccXYHmJrj5Pt+Q1lswHwAk=",
+  "index.html": "2mOfueiF3wf8tRUv6VCbhM10cNEXpxRHtE254dC1zCI=",
+  "programm/ansichten.js": "KOIV1GZDiLI/ByJAwNgFTVFR+gv+sb4BoYKuWFzXUmU=",
   "programm/app.js": "oEwqG5sRJGSxCzHSz+4/Sh/oWmQtif2jPrzJIEbaQ6E=",
-  "programm/bausteine.js": "2MlnuFKia5J5Nxxhq7ILgCIzftyQz4ZdDfR+L5viW/w=",
+  "programm/bausteine.js": "MdcVQZ2eH3Vxj4EAE/v+VKPIul/9oWqYBkJC4QMh5q0=",
   "programm/ertragswert.js": "dXxctN2ZBbIVZ0l766K2+3/+IjprlKGOP0jwsWqfepk=",
   "programm/geraet.js": "X5SeyVxferT1BXbSuWNf0iSEh9d8xKpKy5JVjA4RD9E=",
   "programm/geraetseiten.js": "oITULwv4rsdVoLq6d+bZ56Ya4Q4UQ3sjttLroZblz3Q=",
@@ -22,9 +22,9 @@ const DATEIEN = {
   "programm/paket.js": "xOccs0aYxYz76fLlG73NPdIeDiFSU+ZJD+nWQyc4PyQ=",
   "programm/preise.js": "FkJGWvoims4XoAw/+9Oqf9KwRZgFjYkC1NNpVdJK1W4=",
   "programm/recht.js": "zPcOkVl7dXTEQ/wucp9+jaRQ6hDCknCRs9d5gP6C2k4=",
-  "programm/regeln.js": "cZ83v0nFOrX9q/X5Y0Gcl3QgoJcjcVMUkUArj9PpSvg=",
+  "programm/regeln.js": "ehD1lMklHiUZx7BQuH27uzvB6n+v5zBoDz5GxYNyAgs=",
   "programm/schloss.js": "mO9ekIDVvxFtUrwmX3MPgMl4YDxZM1Efjj46xFR81hU=",
-  "programm/stil.css": "lBldd4BJUrL0Af4TAqYX/hTX5fGlzCCfkeMHVLCIG1c=",
+  "programm/stil.css": "PpfFulB1iPI4s1/t0uBPmi5GG5JEVrYZ6fpyr2KW+9g=",
   "programm/zeichen.js": "Om4NubUF28U5piz3skCL2TtSsfaigm0TKzMIfRTAdow="
 }; // Name und Prüfsumme (SHA-256)
 const LAGER = "programm-" + FASSUNG, WURZEL = new URL("./", self.location.href);
