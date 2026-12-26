@@ -175,7 +175,7 @@
   // Nach dem Neuzeichnen liegt der Fokus wieder dort, wo er war
   function fokusMerken() {
     const a = document.activeElement; if (!a || !app.contains(a)) return () => {};
-    const d = a.dataset, q = k => (d[k] === undefined ? "" : `[data-${k}="${CSS.escape(d[k])}"]`), wahl = d.tu ? q("tu") + q("wert") : ["geh", "feld", "ertrag", "notiz", "suche"].map(q).find(Boolean) || (d.obj ? `.${a.classList[0]}${q("obj")}` : a.id ? `#${CSS.escape(a.id)}` : ""), nr = wahl ? $$(wahl, app).indexOf(a) : -1;
+    const d = a.dataset, q = k => (d[k] === undefined ? "" : `[data-${k}="${CSS.escape(d[k])}"]`), wahl = d.tu ? q("tu") + q("wert") : ["geh", "feld", "miete", "ertrag", "notiz", "suche"].map(q).find(Boolean) || (d.obj ? `.${a.classList[0]}${q("obj")}` : a.id ? `#${CSS.escape(a.id)}` : ""), nr = wahl ? $$(wahl, app).indexOf(a) : -1;
     return () => { if (app.contains(document.activeElement)) return; const l = wahl ? $$(wahl, app) : []; (l[nr] || l[0] || $("#inhalt"))?.focus({ preventScroll: true }); };
   }
 
@@ -367,7 +367,7 @@
     aendern("notizen", n => { const x = (n.objekte[o.id] ||= {}), e = { ...x.ertrag }; if (w == null) delete e[k]; else e[k] = w; if (Object.keys(e).length) x.ertrag = e; else delete x.ertrag; }, true);
     o.ertrag = REGELN.ertragVon(o, S.notizen.objekte[o.id].ertrag, S.einst); const form = f.closest("form"), jetzt = $("#ew-jetzt", form); $("[data-ertragswert]", form).innerHTML = A.ertragWert(o); $("[data-ertragsatz]", app).innerHTML = A.ertragSatz(o); if (jetzt) jetzt.closest("li").hidden = !o.ertrag.fragJetzt;
   }
-  document.addEventListener("change", e => { if (e.target.dataset?.ertrag) ertragFeld(e.target, true); else if (e.target.dataset?.feld) E.uebernimm(e.target); else if (e.target.dataset?.datei) E.dateiLesen(e.target); });
+  document.addEventListener("change", e => { if (e.target.dataset?.ertrag) ertragFeld(e.target, true); else if (e.target.dataset?.miete) window.MIETEN.uebernimm(e.target); else if (e.target.dataset?.feld) E.uebernimm(e.target); else if (e.target.dataset?.datei) E.dateiLesen(e.target); });
   document.addEventListener("input", e => {
     const d = e.target.dataset || {}; if (d.suche) return E.sucheZeigen(e.target); if (d.ertrag) return ertragFeld(e.target); if (!d.notiz) return;
     const o = objekt(d.notiz), w = e.target.value; if (!o) return; o.notiz = w; aendern("notizen", n => { const x = (n.objekte[d.notiz] ||= {}); if (w) x.notiz = w; else delete x.notiz; }, true);

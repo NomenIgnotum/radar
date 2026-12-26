@@ -93,6 +93,7 @@
   function setzeOrte(liste) { nachPlz.clear(); nachGkz.clear(); for (const o of liste) { nachGkz.set(o[0], o); for (const p of o[4]) { if (!nachPlz.has(p[0])) nachPlz.set(p[0], []); nachPlz.get(p[0]).push([o, p]); } } }
   setzeOrte(ORTE || []); // am iPhone kommt die Ortsliste mit dem Paket
   const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+  const ortsname = gkz => nachGkz.get(gkz)?.[1] || gkz;
   function lageVon(e) {
     let l = e.lage ? { ...e.lage } : null;
     if (!l) {
@@ -170,11 +171,23 @@
     }
     return { art: "offen", text: "ungeklärt: weder Baubewilligung noch Baujahr gefunden", f: null };
   }
+  // ---------- Miete ----------
+  // Hinterlegt sind Mieten in den Einstellungen. Was am PC oder am iPhone geändert wurde, steht bei den Notizen und geht vor.
+  const mietenVon = (einst, notizen) => Object.fromEntries([einst?.mieten, notizen?.mieten].flatMap(m => Object.entries(m || {}).filter(([, w]) => w > 0)));
+  const ortsmiete = (l, { mieten = {} }) => (l?.gkz && ((l.wien && mieten[`90001-${l.wien}`]) || mieten[l.gkz])) || null;
+  // Fürs Höchstgebot geht die Miete aus dem Gutachten vor, als Vorgabe fürs Ertragswertverfahren (markt) der eigene Wert für den Ort.
+  function mieteVon(e, l, fakten, mr, einst, markt = false) {
+    const g = fakten.miete, ort = ortsmiete(l, einst);
+    const laut = g && g.st === "gefunden" ? { wert: g.w, text: "laut Gutachten", quelle: quelle(g) } : null, dein = ort > 0 ? { wert: Number(ort), text: `dein Wert für ${l.wien ? `Wien ${l.wien}` : l.gemeinde}` } : null, m = markt ? dein || laut : laut || dein;
+    const grenze = mr.art === "richtwert" ? RECHT.hoechstmiete(e.land) : null;
+    return m && grenze > 0 && m.wert > grenze ? { wert: grenze, text: `Richtwert ${RECHT.LAND[e.land]} minus 25${NB}%`, gedeckelt: true } : m;
+  }
+
   // ---------- Höchstgebot ----------
   // Am PC gerechnet (rechnung.js). Am iPhone steht nur das fertige Ergebnis im Paket, ohne Rechnung und ohne Finanzwerte.
-  function fertig(f) {
+  function fertig(f, andereMiete) {
     const { wert = null, fehlt } = f || { fehlt: { kurz: "Nicht im Paket", satz: "Für dieses Objekt steht kein Höchstgebot im Paket. Das nächste vom PC bringt es mit." } };
-    return { hoechstgebot: wert, fehlt, rechnung: { titel: "Die Rechnung bleibt am PC", zeilen: [], text: wert == null ? fehlt.satz : "Im Paket steht nur das fertige Höchstgebot. Deine Finanzwerte verlassen den PC nicht." } };
+    return { hoechstgebot: wert, fehlt, rechnung: { titel: "Die Rechnung bleibt am PC", zeilen: [], text: wert == null ? fehlt.satz : `${andereMiete ? "Du hast die Marktmiete geändert. Dieses Höchstgebot rechnet noch mit der alten, das neue kommt mit dem nächsten Paket vom PC." : "Im Paket steht nur das fertige Höchstgebot."} Deine Finanzwerte verlassen den PC nicht.` } };
   }
 
   // ---------- Passt das Objekt zu einem Profil? ----------
@@ -288,10 +301,10 @@
     if (f.paket) o.paket = f.paket.map(t => ({ titel: titelVon(t.e, t.art), schaetzwert: t.e.schaetzwert, id: t.id }));
     if (f.phase === "anbot") { o.anbot = { bis: e.anbot_bis, ab: e.anbot_min, oeffnung: e.anbot_oeffnung || null }; o.preis.anbotAb = e.anbot_min; }
     if (f.phase === "ueberbot") { const ende = H.plus(e.bekannt, e.ueberbot_tage || 14); o.ueberbot = { bis: H.werktagDavor(ende), ende, ab: o.preis.ueberbotAb, meistbot: e.meistbot, sicherheit: Math.ceil(o.preis.ueberbotAb * 25) / 100, bekannt: e.bekannt }; }
-    if (mr) { o.mietrecht = mr; if (RECHNUNG) o.miete = RECHNUNG.mieteVon(e, l, fakten, mr, einst); o.nachgereiht = profil.altbau === "nachreihen" && mr.art === "richtwert"; }
-    const r = einst.fertig ? fertig(einst.fertig[f.id]) : RECHNUNG.rechnen(profil, o, einst); o.preis.hoechstgebot = r.hoechstgebot; if (r.fehlt) o.preis.fehlt = r.fehlt; o.rechnung = r.rechnung;
-    if (mr) { // Ertragswert: am iPhone kommen die Vorgaben für Marktmiete und Zinssatz fertig aus dem Paket
-      o.markt = { vorgabe: einst.fertig ? einst.fertig[f.id]?.markt || null : RECHNUNG.mieteVon(e, l, fakten, mr, einst, true), zins: einst.fertig ? einst.fertig[f.id]?.zins || null : RECHNUNG.zinsVon(l, einst), grenze: mr.art === "richtwert" ? RECHT.hoechstmiete(e.land) : null };
+    if (mr) { o.mietrecht = mr; o.miete = mieteVon(e, l, fakten, mr, einst); o.nachgereiht = profil.altbau === "nachreihen" && mr.art === "richtwert"; }
+    const p = einst.fertig?.[f.id], r = einst.fertig ? fertig(p, !!p && p.miete !== undefined && p.miete !== (o.miete?.wert ?? null)) : RECHNUNG.rechnen(profil, o, einst); o.preis.hoechstgebot = r.hoechstgebot; if (r.fehlt) o.preis.fehlt = r.fehlt; o.rechnung = r.rechnung;
+    if (mr) { // Ertragswert: am iPhone kommt der Zinssatz fertig aus dem Paket. Ältere Pakete haben keine Mietenliste, dort auch die Marktmiete.
+      o.markt = { vorgabe: einst.fertig && !einst.paket?.mieten && !ortsmiete(l, einst) ? p?.markt || null : mieteVon(e, l, fakten, mr, einst, true), zins: einst.fertig ? p?.zins || null : RECHNUNG.zinsVon(l, einst), grenze: mr.art === "richtwert" ? RECHT.hoechstmiete(e.land) : null };
       o.ertrag = ertragVon(o, notiz.ertrag, einst);
     }
     o.stufe = H.band(o).stufe;
@@ -546,7 +559,7 @@
 
   // ---------- Alles zusammen ----------
   function sichten(daten) {
-    const { edikte, akten, heute } = daten, einst = einstellungenVon(daten.einstellungen), alle = faelle(edikte.edikte); H.heute = heute;
+    const { edikte, akten, heute } = daten, roh = einstellungenVon(daten.einstellungen), einst = { ...roh, mieten: mietenVon(roh, daten.notizen) }, alle = faelle(edikte.edikte); H.heute = heute;
     for (const f of alle) { f.phase = phase(f, heute); f.art = objektart(f.e); }
     const offene = alle.filter(f => ["offen", "anbot", "ueberbot"].includes(f.phase)); pakete(offene);
     for (const f of offene) {
@@ -597,7 +610,7 @@
     };
   }
 
-  const R = { ANNAHMEN: RECHNUNG?.ANNAHMEN, ARTEN, setzeOrte, einstellungenVon, anteilVon, aufbereiten, kandidaten, sichten, objektart, lastenVon, besichtigungVon, mietrecht, WERTE, ertragVon, preisVon, lageVon, imGebiet, faelle, phase, pakete, ustOption, km };
+  const R = { ANNAHMEN: RECHNUNG?.ANNAHMEN, ARTEN, setzeOrte, ortsname, einstellungenVon, mietenVon, anteilVon, aufbereiten, kandidaten, sichten, objektart, lastenVon, besichtigungVon, mietrecht, WERTE, ertragVon, preisVon, lageVon, imGebiet, faelle, phase, pakete, ustOption, km };
   wurzel.REGELN = R;
   if (typeof module !== "undefined" && module.exports) module.exports = R;
 })(typeof globalThis !== "undefined" ? globalThis : this);

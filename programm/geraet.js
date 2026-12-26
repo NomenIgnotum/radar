@@ -45,7 +45,7 @@
     const mein = alteTeile ? await eigenes(0, "notizen", mit).catch(() => null) : null; let notizen = null;
     if (mein) {
       const dort = await ausPaket("notizen", gen, neu, mit), damals = await eigenes(2, "uebergabe", mit).catch(() => null);
-      const basis = damals && dort.geraet?.am === damals.am ? { ...mein, objekte: damals.objekte } : await ausPaket("notizen", alt.gen, alteTeile, mit).catch(() => ({}));
+      const basis = damals && dort.geraet?.am === damals.am ? { ...mein, objekte: damals.objekte, ...(damals.mieten ? { mieten: damals.mieten } : {}) } : await ausPaket("notizen", alt.gen, alteTeile, mit).catch(() => ({}));
       notizen = await zu(mit, "notizen", PAKET.mischeNotizen(basis, mein, dort));
     }
     const jetzt = { gen, kopf };
@@ -87,11 +87,14 @@
 
     // Was hier seit dem Paket geändert wurde, als verschlüsselte Datei für den PC. vorher: was zuletzt übergeben wurde.
     async aenderungen() {
-      const nur = n => ({ objekte: n?.objekte || {} }), mein = nur(await T.lesen("notizen")), am = new Date().toISOString(), vorher = await eigenes(2, "uebergabe").catch(() => null);
+      const nur = n => ({ objekte: n?.objekte || {}, mieten: n?.mieten || {} }), mein = nur(await T.lesen("notizen")), am = new Date().toISOString(), vorher = await eigenes(2, "uebergabe").catch(() => null);
       const k = await zu(schluessel, "aenderungen", { am, basis: nur(await ausPaket("notizen")), vorher, mein });
-      return { datei: await PAKET.baue(schluessel, null, [{ name: "aenderungen", ...k }]), merken: async () => leg(UEBERGABE, await zu(schluessel, "uebergabe", { am, objekte: mein.objekte })) };
+      return { datei: await PAKET.baue(schluessel, null, [{ name: "aenderungen", ...k }]), merken: async () => leg(UEBERGABE, await zu(schluessel, "uebergabe", { am, ...mein })) };
     },
-    async geaendert() { const a = (await ausPaket("notizen"))?.objekte || {}, b = (await T.lesen("notizen"))?.objekte || {}; return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(id => JSON.stringify(a[id] || {}) !== JSON.stringify(b[id] || {})).length; },
+    async geaendert() {
+      const a = await ausPaket("notizen"), b = await T.lesen("notizen"), zahl = k => { const x = a?.[k] || {}, y = b?.[k] || {}; return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(i => JSON.stringify(x[i] || {}) !== JSON.stringify(y[i] || {})).length; };
+      return { objekte: zahl("objekte"), mieten: zahl("mieten") };
+    },
     async leeren() { T.schliessen(); stand = null; wartend = null; await tu("readwrite", l => { l.clear(); }); },
   };
 

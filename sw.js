@@ -1,27 +1,28 @@
 // Legt das Programm am Gerät ab. Danach kommt jede Datei von dort, ins Netz geht nichts mehr.
 // Nur nach einer neuen Fassung dieser einen Datei sieht der Browser selbst nach. Übernommen wird sie auf Wunsch.
 "use strict";
-const FASSUNG = "bb00 36fa";
+const FASSUNG = "0709 e60a";
 const DATEIEN = {
   "app.webmanifest": "vGfWLNiHxEpDpyU/PU0W5YYEO/NxyScr5tEvKQA9Lgs=",
   "bild-180.png": "2Rc1r5Vb/v9sfs+V7Tomeg5xQKrIK+SpbcCUNxoxzIk=",
   "bild-192.png": "mMNZt8gtuyQw9RL1WjFArl29VIaaZePhRR08hSlLvvs=",
   "bild-512.png": "/oFEq5Rt9K9Fn+o5sUI4q02/LWYK44/Lb4rdqR2WcR0=",
-  "index.html": "Z0ZuMdU2nTNhzqYmGztkhVtkO6GJEa/tjjZLNQ8yN4I=",
+  "index.html": "T2NlCSky2dz9BAh9WOT5DnmrB++e8D3h/Z2AfAIttas=",
   "programm/ansichten.js": "2i79PP1BgM9beIhIJJfd5ccXYHmJrj5Pt+Q1lswHwAk=",
-  "programm/app.js": "C2la0BBCZGHS7YJHO3dwQsQ4+GOUpLmWYZG50w3oTf0=",
+  "programm/app.js": "oEwqG5sRJGSxCzHSz+4/Sh/oWmQtif2jPrzJIEbaQ6E=",
   "programm/bausteine.js": "2MlnuFKia5J5Nxxhq7ILgCIzftyQz4ZdDfR+L5viW/w=",
   "programm/ertragswert.js": "dXxctN2ZBbIVZ0l766K2+3/+IjprlKGOP0jwsWqfepk=",
-  "programm/geraet.js": "HTRFvc06UX4sD6M5d8MAv2uEnSke6C0NVn61+Z64Qp8=",
-  "programm/geraetseiten.js": "VQGuvyalT6Z0tKkuI1gW5Keeeyr+RZUHjXGv0b382Lw=",
+  "programm/geraet.js": "DV4LXRjlXp8UxwclE4vm4bLYJ6y54znQDiP0XSxKCfc=",
+  "programm/geraetseiten.js": "oITULwv4rsdVoLq6d+bZ56Ya4Q4UQ3sjttLroZblz3Q=",
   "programm/hilfe.js": "LpET9nMM/1WwNUczbx7ii2JzO/qItUiwLXb3EugwTQY=",
   "programm/kalender.js": "75urTnKUZ0FQkN+0kd9+8ZeAmLLC918ZoeZJZ/0PhiA=",
   "programm/karte.js": "b5S4uIowjHe9oR24BI2dVpqDsb3dbpWRyK3S6ttZtMY=",
   "programm/landkarte.js": "q+aFnHTOkVOPPvjtgBlipknA7oLBnkRGTwTmsBu4Ztg=",
+  "programm/mieten.js": "NAz9WuA0AkQYcC66B1HgdGP3JdQiZhq4J23jq7RXkOA=",
   "programm/paket.js": "xOccs0aYxYz76fLlG73NPdIeDiFSU+ZJD+nWQyc4PyQ=",
   "programm/preise.js": "FkJGWvoims4XoAw/+9Oqf9KwRZgFjYkC1NNpVdJK1W4=",
   "programm/recht.js": "zPcOkVl7dXTEQ/wucp9+jaRQ6hDCknCRs9d5gP6C2k4=",
-  "programm/regeln.js": "L1AZ7iVjzUi2NuXhdc9JIAWldcWn91vzaJIKE7udCt4=",
+  "programm/regeln.js": "cZ83v0nFOrX9q/X5Y0Gcl3QgoJcjcVMUkUArj9PpSvg=",
   "programm/schloss.js": "mO9ekIDVvxFtUrwmX3MPgMl4YDxZM1Efjj46xFR81hU=",
   "programm/stil.css": "lBldd4BJUrL0Af4TAqYX/hTX5fGlzCCfkeMHVLCIG1c=",
   "programm/zeichen.js": "Om4NubUF28U5piz3skCL2TtSsfaigm0TKzMIfRTAdow="
