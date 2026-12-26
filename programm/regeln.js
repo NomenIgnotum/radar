@@ -204,6 +204,8 @@
   }
 
   // ---------- Passt das Objekt zu einem Profil? ----------
+  const freigroesse = x => { const g = x?.groesse || {}, arten = x?.arten || []; return { summe: Math.round(summe(Object.values(g), w => w) * 100) / 100, ganz: arten.length > 0 && arten.every(a => g[a] > 0) }; };
+  const freiText = x => { const { summe: s, ganz } = freigroesse(x); return ganz ? `${x.w}, ${x.arten.length > 1 ? "zusammen " : ""}${flaeche(s)}` : x.w; };
   // Ein Garten im Edikt: dann scheidet das Objekt nicht aus, nur weil das Gutachten bloß einen Balkon nennt
   const GARTEN = /(?<!\b(?:auf|in|richtung|zum|gegen) (?:den |dem )?)\b(?:eigen|haus|wohnungs)?garten(?:anteil\p{L}*|fläche|benützung|wohnung)?(?!\p{L})/iu;
   const gartenLautEdikt = e => GARTEN.test([e.titel, ...(e.kategorien || []), e.beschreibung].filter(Boolean).join(" . "));
@@ -236,10 +238,16 @@
       const z = fa.zimmer; if (!z) offen.push("Zimmer");
       else if (z.w < profil.zimmerAb) { if (z.gezaehlt || z.st !== "gefunden") offen.push("Zimmer"); else return raus(`${zimmerText(z)}, gesucht ab ${profil.zimmerAb}`, quelle(z)); }
     }
-    if (profil.freiflaeche && profil.freiflaeche !== "egal") {
+    const ueber = profil.freiflaecheUeber > 0 ? Number(profil.freiflaecheUeber) : 0;
+    if (art !== "grund" && ((profil.freiflaeche && profil.freiflaeche !== "egal") || ueber)) {
       const x = fa.freiflaeche, garten = x?.arten?.includes("Garten") || /garten/i.test(x?.w || "");
       if (!x) offen.push(profil.freiflaeche === "garten" ? "Garten" : "Balkon oder Garten");
       else if (profil.freiflaeche === "garten" && !garten) { if (gartenLautEdikt(e)) offen.push("Garten"); else return raus(x.arten?.length ? `Nur ${x.w} gefunden, gesucht mit Garten` : "Kein Garten laut Gutachten", quelle(x)); }
+      if (ueber && x) { // Zusammen zählen alle Freiflächen. Fehlt eine Größe, bleibt es offen.
+        const { summe, ganz } = freigroesse(x);
+        if (x.arten && !x.arten.length && !gartenLautEdikt(e)) return raus("Keine Freifläche laut Gutachten", quelle(x));
+        if (summe <= ueber) { if (ganz && !gartenLautEdikt(e)) return raus(`${flaeche(summe)} ${x.w}, gesucht über ${flaeche(ueber)}`, quelle(x)); offen.push("Größe der Freifläche"); }
+      }
     }
     return { aus: null, offen, weit: g.ist === "weit" || g.ist === "kein Ort", km: g.km, nahe: g.ort, gebietOffen: g.ist === "offen" };
   }
@@ -353,7 +361,7 @@
     if (!grund) {
       dazu(A, "Räume", f.zimmer, f.zimmer && zimmerText(f.zimmer) + (f.zimmer.gezaehlt ? ", aus der Raumliste gezählt" : ""));
       if (wohnung) { dazu(A, "Lage im Haus", f.stock, f.stock && f.stock.w); dazu(A, "Lift", f.lift); }
-      dazu(A, "Zustand", f.zustand); dazu(A, "Balkon oder Garten", f.freiflaeche);
+      dazu(A, "Zustand", f.zustand); dazu(A, "Balkon oder Garten", f.freiflaeche, f.freiflaeche && freiText(f.freiflaeche));
     }
     if (!wohnung) { dazu(A, "Widmung", f.widmung); dazu(A, "Aufschließung", f.aufschliessung, undefined, grund); }
     if (!grund) {
@@ -474,7 +482,7 @@
     if (n?.art === "befristet" && o.zweck === "vermieten") dafuer(6, `Befristet vermietet${n.bis ? ` bis ${datumJahr(n.bis)}` : ""}${x.mietzins ? `, ${rund(x.mietzins.w)} im Monat` : ""}.`);
     if (wohnung) {
       if (o.mietrecht.art === "frei" && o.zweck === "vermieten") dafuer(8, `${jahr ? `Haus von ${jahr}` : "Neuerer Bau"}, Mietzins voraussichtlich frei.`); else if (jahr >= 1990) dafuer(6, `Haus von ${jahr}${x.lift?.w === "Lift" ? " mit Lift" : ""}.`);
-      if (x.zimmer && x.freiflaeche && o.zweck === "selbst") dafuer(8, `${zimmerText(x.zimmer)}, ${x.freiflaeche.w}.`); else if (x.freiflaeche) dafuer(4, `Mit ${x.freiflaeche.w}.`);
+      if (x.zimmer && x.freiflaeche && o.zweck === "selbst") dafuer(8, `${zimmerText(x.zimmer)}, ${freiText(x.freiflaeche)}.`); else if (x.freiflaeche) dafuer(4, `Mit ${freiText(x.freiflaeche)}.`);
       if (x.lift?.w === "Lift" && !(jahr >= 1990)) dafuer(3, "Mit Lift.");
       if (x.ruecklage?.w >= 60000) dafuer(5, `Das Haus hat ${rund(x.ruecklage.w)} Rücklage.`);
       if (o.vergleich?.schaetzwert && o.vergleich.schaetzwert < 0.8 * o.vergleich.wert) dafuer(3, `Schätzwert je m² unter dem Durchschnitt im Bezirk.`);
@@ -495,7 +503,7 @@
     if (wohnung && x.lift?.w === "kein Lift" && /[3-9]\. (?:Ober|Stock|Dach)|dachgeschoß/i.test(x.stock?.w || "")) dagegen(6, `${String(x.stock.w).replace(/(\d)\. Obergeschoß/, "$1. Stock")} ohne Lift.`);
     if (typeof x.hwb?.w === "number" && x.hwb.w >= 150) dagegen(4, `Hoher Heizwärmebedarf, ${zahl(x.hwb.w)} kWh/m².`);
     if (x.zimmer && o.offen.includes("Zimmer")) dagegen(6, `Nur ${zimmerText(x.zimmer)} gefunden, bitte prüfen.`);
-    const fehlend = o.offen.filter(k => k !== "Nutzung" && k !== "Garten" && !(k === "Zimmer" && x.zimmer)); if (o.offen.includes("Garten") && o.gelesen) dagegen(9, x.freiflaeche ? "Garten nur im Edikt erwähnt, bitte prüfen." : "Garten nicht gefunden, bitte prüfen."); if (fehlend.length && o.gelesen) dagegen(4, `Nicht gefunden: ${fehlend.join(", ")}.`);
+    const fehlend = o.offen.filter(k => !["Nutzung", "Garten", "Balkon oder Garten", "Größe der Freifläche"].includes(k) && !(k === "Zimmer" && x.zimmer)); if (o.offen.includes("Garten") && o.gelesen) dagegen(9, x.freiflaeche ? "Garten nur im Edikt erwähnt, bitte prüfen." : "Garten nicht gefunden, bitte prüfen."); if (o.offen.includes("Größe der Freifläche") && o.gelesen) dagegen(9, `Größe nicht gefunden: ${x.freiflaeche.w}, bitte prüfen.`); if (o.offen.includes("Balkon oder Garten") && o.gelesen) dagegen(9, "Balkon oder Garten nicht gefunden, bitte prüfen."); if (fehlend.length && o.gelesen) dagegen(4, `Nicht gefunden: ${fehlend.join(", ")}.`);
     if (!o.gelesen) dagegen(3, "Das Gutachten ist noch nicht gelesen.");
     if (typeof x.darlehen?.w === "number" && x.darlehen.anteilig) dagegen(3, `Anteil am Darlehen des Hauses: ${rund(x.darlehen.w)}.`);
     if (!minus.length && !o.ueberbot) { const b = o.besichtigung; if (!b?.von) dagegen(1, "Kein Datum für die Besichtigung."); else if (b.vorbei) dagegen(1, "Die Besichtigung ist schon vorbei."); }

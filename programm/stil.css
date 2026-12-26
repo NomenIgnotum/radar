@@ -268,9 +268,11 @@ ul.zellen, dl.zellen, div.zellen { overflow: hidden; }
 .pb-unten { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.125rem; }
 .pb-unten { position: relative; }
 .pb-unten span:last-child { text-align: right; }
+.pb-unten:has(.pb-auch) span:last-child { max-width: calc(50% - 2.75rem); } /* „Verkehrswert laut Gutachten“ bricht um statt „überbotsfest“ zu verdecken */
 .pb-auch { position: absolute; left: var(--x); transform: translateX(-50%); text-align: center; white-space: nowrap; }
 @container band (max-width: 20.25rem) { /* schmal: „überbotsfest“ bekommt eine eigene Zeile */
   .pb-unten:has(.pb-auch) { flex-wrap: wrap; row-gap: 0.25rem; }
+  .pb-unten:has(.pb-auch) span:last-child { max-width: none; }
   .pb-auch { position: static; order: 3; flex-basis: 100%; transform: none; text-align: left; }
   .pb-unten .pb-auch b { display: inline; margin-right: 0.375rem; }
 }
