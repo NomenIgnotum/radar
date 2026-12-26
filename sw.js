@@ -1,18 +1,18 @@
 // Legt das Programm am Gerät ab. Danach kommt jede Datei von dort, ins Netz geht nichts mehr.
 // Nur nach einer neuen Fassung dieser einen Datei sieht der Browser selbst nach. Übernommen wird sie auf Wunsch.
 "use strict";
-const FASSUNG = "5d8e 035b";
+const FASSUNG = "85f8 d8fa";
 const DATEIEN = {
   "app.webmanifest": "vGfWLNiHxEpDpyU/PU0W5YYEO/NxyScr5tEvKQA9Lgs=",
   "bild-180.png": "2Rc1r5Vb/v9sfs+V7Tomeg5xQKrIK+SpbcCUNxoxzIk=",
   "bild-192.png": "mMNZt8gtuyQw9RL1WjFArl29VIaaZePhRR08hSlLvvs=",
   "bild-512.png": "/oFEq5Rt9K9Fn+o5sUI4q02/LWYK44/Lb4rdqR2WcR0=",
-  "index.html": "f+8vJG6dYxLQEYBL5VivcsXvY4x/o41SOZCP769PevY=",
+  "index.html": "7RY/HVKe7f7l8aUgII1cdSja32G/Od6/DV9IcbmgEgM=",
   "programm/ansichten.js": "eN1W6W32iHdL5v7OLeOqcg4kb8ilKqJPCCFbAltTXSM=",
   "programm/app.js": "/JDegkqTW4Q+SHf1pvTYpi18MXooV8X5cnI3RMk0HyU=",
   "programm/bausteine.js": "2MlnuFKia5J5Nxxhq7ILgCIzftyQz4ZdDfR+L5viW/w=",
-  "programm/geraet.js": "cKMSrkzx8/SLuhhoHVleEHfQQN5mxXmImdT31wJnwF8=",
-  "programm/geraetseiten.js": "OAdUbUAEXQTvhjm5FFBFL0JBl6HM74XTS2mDW0zsaus=",
+  "programm/geraet.js": "HTRFvc06UX4sD6M5d8MAv2uEnSke6C0NVn61+Z64Qp8=",
+  "programm/geraetseiten.js": "P8LdV8hkitzgQUhgubM3ch/VcOeukpbEr5lifFKu9uc=",
   "programm/hilfe.js": "Kx7jHjO+9tHM0DVRVw8r8WUYM8NOqu6ytfWv7AmGonc=",
   "programm/kalender.js": "75urTnKUZ0FQkN+0kd9+8ZeAmLLC918ZoeZJZ/0PhiA=",
   "programm/karte.js": "b5S4uIowjHe9oR24BI2dVpqDsb3dbpWRyK3S6ttZtMY=",

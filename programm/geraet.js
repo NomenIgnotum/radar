@@ -100,10 +100,10 @@
   const P = {
     name: NAME, passfeld: "current-password", fassung: document.querySelector('meta[name="fassung"]')?.content || "", neu: "", bereit: false,
     STAND: { fehler: ["Speichern hat nicht geklappt. Ist noch Platz am Gerät?", "Noch einmal"], gehtnicht: ["Nicht gespeichert."] },
-    verbinden: async () => true, ohneEdikte: { titel: "Das Paket ist leer", text: "Erstell am PC ein neues und wähl es hier aus." },
+    verbinden: async () => true, ohneEdikte: { titel: "Das Paket ist leer", text: "Doppelklick am PC auf „Aktualisieren“ und wähl das neue hier aus." },
     schluesselFehler: x => (x instanceof AndereDaten ? "Nichts geändert. Es gilt weiter das bisherige Paket." : x?.name === "QuotaExceededError" ? "Am Gerät ist zu wenig Platz für dieses Paket." : "Das Paket ist beschädigt oder unvollständig kopiert. Wähl es noch einmal aus."),
     dateiFehler: () => "Ein Teil des Pakets ist beschädigt. Wähl es noch einmal aus.",
-    zuAlt: "Am PC „Aktualisieren“ doppelklicken, ein neues Paket erstellen und hier laden.", beschaedigt: "Das Paket noch einmal laden.",
+    zuAlt: "Am PC „Aktualisieren“ doppelklicken und das neue Paket hier laden.", beschaedigt: "Das Paket noch einmal laden.",
     vorher: async () => { const l = await T.lesen("orte"); if (l) window.REGELN.setzeOrte(l); },
     // Teilen-Menü des Geräts. Wo es fehlt, etwa in einem Browser am PC, wird die Datei heruntergeladen.
     async teilen(name, typ, inhalt) {
@@ -122,7 +122,7 @@
   const alsApp = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches, inSafari = CSS.supports("-webkit-touch-callout", "none") && !alsApp;
   P.leer = () => (inSafari
     ? { titel: "Zum Home-Bildschirm", text: "Dort läuft die App ohne Internet, und dein Paket bleibt am Gerät.", mehr: `<ol class="sp-schritte zellen"><li>In Safari auf „Teilen“ tippen. Fehlt das Zeichen, zuerst auf die drei Punkte.</li><li>„Zum Home-Bildschirm“ wählen. Steht dort „Als Web-App öffnen“, bleibt es eingeschaltet.</li><li>${NAME} vom Home-Bildschirm öffnen.</li></ol>` }
-    : { titel: "Noch kein Paket", text: "Erstell es am PC in den Einstellungen unter „App am iPhone“. Danach wählst du hier die Datei aus, vom Stick oder aus „Dateien“.", mehr: `${netzHinweis()}${waehler("Paket auswählen", "haupt")}<p class="fehlersatz" role="alert" hidden></p><p class="sp-bereit" role="status">${bereitText()}</p>` });
+    : { titel: "Noch kein Paket", text: "Doppelklick am PC auf „Aktualisieren“ und richte die Kamera auf das Bild, das dort erscheint. Danach wählst du hier die Datei „Paket“ aus, meist unter „Downloads“.", mehr: `${netzHinweis()}${waehler("Paket auswählen", "haupt")}<p class="fehlersatz" role="alert" hidden></p><p class="sp-bereit" role="status">${bereitText()}</p>` });
   const bereitText = () => (P.bereit ? `${Z("erledigt")}<span>Das Programm liegt am Gerät und braucht kein Internet mehr.</span>` : "");
 
   const frisch = () => { T.vorhanden().then(k => (k ? window.APP.zeigeSperre() : window.APP.zeigeOhneDaten(P.leer()))); };
