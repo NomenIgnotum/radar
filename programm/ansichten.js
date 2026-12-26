@@ -168,6 +168,23 @@
   const checkliste = o => gruppe("Checkliste", `<ul class="zellen" data-schritte="${o.id}">${schritte(o)}</ul>`);
   const notiz = o => gruppe(`<label for="notiz">Notiz</label>`, `<form autocomplete="off"><textarea class="zellen notiz" id="notiz" data-notiz="${o.id}" rows="2" placeholder="Notiz schreiben" spellcheck="false" writingsuggestions="false" autocomplete="off" data-ms-editor="false" maxlength="5000">${t(o.notiz)}</textarea></form>`);
 
+  // Ertragswert: drei Felder und das Ergebnis. Leere Felder zeigen grau, womit gerechnet wird. Beim Tippen ändert app.js nur [data-ertragswert].
+  function ertrag(o) {
+    const e = o.ertrag; if (!e) return "";
+    const v = e.vorgabe, n = o.fakten.nutzung, mz = o.fakten.mietzins, laut = f => `laut Gutachten${f?.s ? ` S.${NB}${f.s}` : ""}`, still = 'autocomplete="off" spellcheck="false" data-ms-editor="false"';
+    const feld = (k, name, zusatz, ein, einheit = "", weg = false) => `<li class="eingabe"${weg ? " hidden" : ""}><label for="ew-${k}"><span class="ei-name">${name}<small>${zusatz}</small></span></label><span class="ei-feld"><input id="ew-${k}" data-ertrag="${k}" aria-describedby="ew-${k}f" ${still} ${ein}>${einheit ? `<span class="ei-einheit">${einheit}</span>` : ""}</span><p class="ei-fehler" id="ew-${k}f" role="alert" hidden></p></li>`;
+    const zahl = (w, platz) => `type="text" inputmode="decimal" maxlength="10" value="${w == null ? "" : H.knapp(w, 2)}" placeholder="${platz == null ? "fehlt" : H.knapp(platz, 2)}"`;
+    return gruppe("Ertragswert", `<form class="zellen" autocomplete="off" novalidate><ul>${feld("miete", "Marktmiete", `netto im Monat${v ? `, Vorschlag: ${t(v.text)}` : ""}`, zahl(e.eigen.miete, v?.wert), "€/m²")}
+      ${e.fragBis ? feld("bis", "Vermietet bis", e.bisVorgabe ? laut(n) : "leer heißt: ab sofort frei", `type="date" min="2000-01-01" max="2099-12-31" value="${e.eigen.bis || e.bisVorgabe || ""}"`) + feld("jetzt", "Miete bis dahin", `netto im Monat${e.jetztVorgabe == null ? "" : `, ${laut(mz)}`}`, zahl(e.eigen.jetzt, e.jetztVorgabe), "€", !e.fragJetzt) : ""}</ul><div data-ertragswert aria-live="polite">${ertragWert(o)}</div></form><p class="beispiel" data-ertragsatz>${ertragSatz(o)}</p>`);
+  }
+  function ertragWert(o) {
+    const e = o.ertrag, satz = (z, s) => `<p class="wichtig">${Z(z)}<span>${t(s)}</span></p>`; if (e.fehlt) return satz("fehlt", e.fehlt);
+    const sw = o.paket ? null : o.preis.schaetzwert, d = sw ? Math.round((e.wert / sw - 1) * 100) : 0;
+    return `<dl>${paar("Ertragswert", H.euro(e.wert), `${H.rund(e.genau / o.wfl)}/m²`, "summe")}${sw ? paar(t(o.preis.basis || "Schätzwert"), H.euro(sw), d ? `Der Ertragswert liegt ${H.zahl(Math.abs(d))}${NB}% ${d > 0 ? "darüber" : "darunter"}.` : "Der Ertragswert liegt gleichauf.") : ""}</dl>
+      ${e.hinweise.map(s => satz("hinweis", s)).join("")}`;
+  }
+  const ertragSatz = o => (o.ertrag.fehlt ? "" : t(`${o.ertrag.satz} Vereinfacht: ohne Restwert des Grundanteils, Sanierung und Nebenkosten.`));
+
   function rechnung(o) {
     const v = o.vergleich, m2 = w => `${H.rund(w)}/m²`, zeilen = o.rechnung.zeilen;
     const summe = n => /bleibt|Höchstgebot|Leistbar/.test(n) ? "summe" : "";
@@ -205,8 +222,8 @@
     return gruppe("Nachlesen", `<ul class="zellen">${weiter("objekt/rechnung", "Rechnung", o.preis.hoechstgebot == null ? betrag(o) : H.rund(o.preis.hoechstgebot))}${weiter("objekt/fakten", "Flächen und Fakten", `${da} von ${o.angaben.length}`)}${weiter("objekt/lasten", "Lasten", l.keine ? "keine" : l.stand ? "nicht gefunden" : "zu übernehmen")}${weiter("objekt/lage", "Lage", t(o.lage ? ortsname(o) : "unbekannt"))}${weiter("objekt/edikt", "Edikt", t(o.az))}</ul>`);
   }
   function objektblatt(o) {
-    const teile = !BREIT.matches ? termin(o) + warnungen(o) + checkliste(o) + notiz(o) + plaene(o) + nachlesen(o)
-      : `<div class="ob-spalten"><div>${termin(o)}${warnungen(o)}${checkliste(o)}${notiz(o)}${plaene(o)}${lageTeil(o)}</div><div>${rechnung(o)}${flaechen(o)}${fakten(o)}${lasten(o)}${edikt(o)}</div></div>`;
+    const teile = !BREIT.matches ? termin(o) + ertrag(o) + warnungen(o) + checkliste(o) + notiz(o) + plaene(o) + nachlesen(o)
+      : `<div class="ob-spalten"><div>${termin(o)}${ertrag(o)}${warnungen(o)}${checkliste(o)}${notiz(o)}${plaene(o)}${lageTeil(o)}</div><div>${rechnung(o)}${flaechen(o)}${fakten(o)}${lasten(o)}${edikt(o)}</div></div>`;
     return `<article class="objekt" data-blatt="${o.id}">${fotos(o)}<div class="ob-haupt">${kopf(o)}${preis(o)}${kurzurteil(o)}</div>${teile}</article>`;
   }
   const unterseite = (titel, inhalt, zusatz = "") => `<header class="gross-titel unterseite">${BREIT.matches ? `<button type="button" class="zurueck" data-tu="hoch">${Z("links")}Einstellungen</button>` : ""}<h1>${titel}</h1>${zusatz ? `<p class="stand">${zusatz}</p>` : ""}</header>${inhalt}`;
@@ -269,7 +286,7 @@
   const listenkopf = () => `<header class="sp-kopf"><h1>${S.profil ? t(S.D.profil[S.profil]?.name) : "Alle Treffer"}</h1>${sichtWahl()}${LEGENDE}</header>`;
 
   window.ANSICHTEN = {
-    BEREICHE, TITEL, sichtWahl, UNTERSEITEN, KLAPPE, rund, gruppen, nahe, reihenfolge, gezeigteFristen, mitTreffern, trefferListe, profilWahl, kartenwahl, monate, bilderVon, bildname, schritte, statusWahl, objektblatt, objektUnterseite, unterseite,
+    BEREICHE, TITEL, sichtWahl, ertragWert, ertragSatz, UNTERSEITEN, KLAPPE, rund, gruppen, nahe, reihenfolge, gezeigteFristen, mitTreffern, trefferListe, profilWahl, kartenwahl, monate, bilderVon, bildname, schritte, statusWahl, objektblatt, objektUnterseite, unterseite,
     objektLeiste, seitenleiste, vergleich, mitte, listenkopf, koordinaten, frage, tagZeichen, datenStand, quellen, meldungen, daten, bereich: { heute, treffer, fristen, archiv },
   };
 })();

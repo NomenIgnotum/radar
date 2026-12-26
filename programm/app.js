@@ -175,7 +175,7 @@
   // Nach dem Neuzeichnen liegt der Fokus wieder dort, wo er war
   function fokusMerken() {
     const a = document.activeElement; if (!a || !app.contains(a)) return () => {};
-    const d = a.dataset, q = k => (d[k] === undefined ? "" : `[data-${k}="${CSS.escape(d[k])}"]`), wahl = d.tu ? q("tu") + q("wert") : ["geh", "feld", "notiz", "suche"].map(q).find(Boolean) || (d.obj ? `.${a.classList[0]}${q("obj")}` : a.id ? `#${CSS.escape(a.id)}` : ""), nr = wahl ? $$(wahl, app).indexOf(a) : -1;
+    const d = a.dataset, q = k => (d[k] === undefined ? "" : `[data-${k}="${CSS.escape(d[k])}"]`), wahl = d.tu ? q("tu") + q("wert") : ["geh", "feld", "ertrag", "notiz", "suche"].map(q).find(Boolean) || (d.obj ? `.${a.classList[0]}${q("obj")}` : a.id ? `#${CSS.escape(a.id)}` : ""), nr = wahl ? $$(wahl, app).indexOf(a) : -1;
     return () => { if (app.contains(document.activeElement)) return; const l = wahl ? $$(wahl, app) : []; (l[nr] || l[0] || $("#inhalt"))?.focus({ preventScroll: true }); };
   }
 
@@ -355,9 +355,21 @@
     if (tu) return void TU[tu]?.(wert, k); if (ziel) return geh(ziel); if (k.matches(".nadel") && !BREIT.matches) return waehleNadel(obj); oeffneObjekt(obj);
   });
   document.addEventListener("submit", e => { e.preventDefault(); const f = e.target.dataset.form; if (f === "oeffnen") oeffnen(e.target); else if (f) E.FORM[f](e.target); });
-  document.addEventListener("change", e => { if (e.target.dataset?.feld) E.uebernimm(e.target); else if (e.target.dataset?.datei) E.dateiLesen(e.target); });
+  // Ertragswert am Objekt: rechnet beim Tippen mit. Ungültiges wird erst beim Verlassen des Feldes erklärt und nie übernommen.
+  function ertragFeld(f, fertig) {
+    const o = aktuell(), k = f.dataset.ertrag, [von, bis] = window.ERTRAGSWERT.GRENZEN[k] || []; if (!o?.ertrag) return;
+    let w = k === "bis" ? f.value || null : H.zahlAus(f.value), fehler = "";
+    if (k === "bis") { if (f.validity.badInput || (w && (w < "2000" || w > "2100"))) fehler = "Dieses Datum passt nicht."; else if (w === o.ertrag.bisVorgabe) w = null; }
+    else if (Number.isNaN(w)) fehler = "Das ist keine Zahl. Beispiel: 14,50"; else if (w != null && (w < von || w > bis)) fehler = `Erlaubt sind ${H.knapp(von, 1)} bis ${H.zahl(bis)}.`;
+    const satzfeld = document.getElementById(`${f.id}f`); if (fertig || !fehler) { satzfeld.innerHTML = fehler ? `${Z("ungeklaert")}<span>${fehler}</span>` : ""; satzfeld.hidden = !fehler; if (fehler) f.setAttribute("aria-invalid", "true"); else f.removeAttribute("aria-invalid"); }
+    if (fehler) return; if (fertig) f.value = k === "bis" ? w || o.ertrag.bisVorgabe || "" : w == null ? "" : H.knapp(w, 2);
+    if ((o.ertrag.eigen[k] ?? null) === w) return;
+    aendern("notizen", n => { const x = (n.objekte[o.id] ||= {}), e = { ...x.ertrag }; if (w == null) delete e[k]; else e[k] = w; if (Object.keys(e).length) x.ertrag = e; else delete x.ertrag; }, true);
+    o.ertrag = REGELN.ertragVon(o, S.notizen.objekte[o.id].ertrag, S.einst); const form = f.closest("form"), jetzt = $("#ew-jetzt", form); $("[data-ertragswert]", form).innerHTML = A.ertragWert(o); $("[data-ertragsatz]", app).innerHTML = A.ertragSatz(o); if (jetzt) jetzt.closest("li").hidden = !o.ertrag.fragJetzt;
+  }
+  document.addEventListener("change", e => { if (e.target.dataset?.ertrag) ertragFeld(e.target, true); else if (e.target.dataset?.feld) E.uebernimm(e.target); else if (e.target.dataset?.datei) E.dateiLesen(e.target); });
   document.addEventListener("input", e => {
-    const d = e.target.dataset || {}; if (d.suche) return E.sucheZeigen(e.target); if (!d.notiz) return;
+    const d = e.target.dataset || {}; if (d.suche) return E.sucheZeigen(e.target); if (d.ertrag) return ertragFeld(e.target); if (!d.notiz) return;
     const o = objekt(d.notiz), w = e.target.value; if (!o) return; o.notiz = w; aendern("notizen", n => { const x = (n.objekte[d.notiz] ||= {}); if (w) x.notiz = w; else delete x.notiz; }, true);
   });
   document.addEventListener("toggle", e => { // lange Listen erst beim Aufklappen bauen

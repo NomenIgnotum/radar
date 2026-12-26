@@ -5,7 +5,7 @@
   "use strict";
   const node = typeof require !== "undefined" && typeof module !== "undefined";
   const hol = (name, datei) => wurzel[name] || (node ? require(datei) : null);
-  const H = hol("HILFE", "./hilfe.js"), RECHNUNG = hol("RECHNUNG", "./rechnung.js"), RECHT = hol("RECHT", "./recht.js"), PREISE = hol("PREISE", "./preise.js"), ORTE = hol("ORTE", "./orte.js");
+  const H = hol("HILFE", "./hilfe.js"), RECHNUNG = hol("RECHNUNG", "./rechnung.js"), RECHT = hol("RECHT", "./recht.js"), PREISE = hol("PREISE", "./preise.js"), ORTE = hol("ORTE", "./orte.js"), ERTRAG = hol("ERTRAGSWERT", "./ertragswert.js");
   const NB = "\u00a0", { euro, rund, flaeche, zahl, datumJahr, datum } = H;
   const eins = s => String(s ?? "").replace(/\s+/g, " ").trim();
   const klein = s => s.charAt(0).toLowerCase() + s.slice(1);
@@ -15,7 +15,7 @@
   function einstellungenVon(roh) {
     const r = roh || {}, f = r.finanz || {};
     return {
-      ...r, finanz: { a: { ...f.a }, selbst: { ...f.selbst } }, mieten: { ...r.mieten }, kalender: r.kalender || "neutral", aussehen: r.aussehen || "auto",
+      ...r, finanz: { a: { ...f.a }, selbst: { ...f.selbst } }, mieten: { ...r.mieten }, ertrag: { ...r.ertrag }, kalender: r.kalender || "neutral", aussehen: r.aussehen || "auto",
       profile: (r.profile || []).map(p => ({ zweck: "selbst", objekte: [], freiflaeche: "egal", altbau: "egal", ...p, gebiet: { art: "liste", gemeinden: [], bezirke: [], wien: [], ...p.gebiet } })),
     };
   }
@@ -290,12 +290,17 @@
     if (f.phase === "ueberbot") { const ende = H.plus(e.bekannt, e.ueberbot_tage || 14); o.ueberbot = { bis: H.werktagDavor(ende), ende, ab: o.preis.ueberbotAb, meistbot: e.meistbot, sicherheit: Math.ceil(o.preis.ueberbotAb * 25) / 100, bekannt: e.bekannt }; }
     if (mr) { o.mietrecht = mr; if (RECHNUNG) o.miete = RECHNUNG.mieteVon(e, l, fakten, mr, einst); o.nachgereiht = profil.altbau === "nachreihen" && mr.art === "richtwert"; }
     const r = einst.fertig ? fertig(einst.fertig[f.id]) : RECHNUNG.rechnen(profil, o, einst); o.preis.hoechstgebot = r.hoechstgebot; if (r.fehlt) o.preis.fehlt = r.fehlt; o.rechnung = r.rechnung;
+    if (mr) { // Ertragswert: am iPhone kommt die Vorgabe für die Marktmiete fertig aus dem Paket
+      o.markt = { vorgabe: einst.fertig ? einst.fertig[f.id]?.markt || null : RECHNUNG.mieteVon(e, l, fakten, mr, einst, true), grenze: mr.art === "richtwert" ? RECHT.hoechstmiete(e.land) : null };
+      o.ertrag = ertragVon(o, notiz.ertrag, einst);
+    }
     o.stufe = H.band(o).stufe;
     o.vergleich = art === "wohnung" && l?.bezirk && o.wfl ? vergleichspreis(o) : null;
     o.kurz = kurz(o); o.warnungen = warnungen(o, e, f); o.angaben = angaben(o, e);
     Object.assign(o, urteil(o, e)); o.ablauf = ablauf(o, e, notiz, heute);
     return o;
   }
+  const ertragVon = (o, eigen, einst) => ERTRAG.von(o, { eigen, annahmen: einst.ertrag, ...o.markt, heute: H.heute });
   function vergleichspreis(o) {
     const jahr = o.fakten.baubewilligung?.jahr || o.fakten.baujahr?.jahr, v = PREISE.finde(o.bezirk, o.wfl, jahr, !!o.fakten.freiflaeche); if (!v) return null;
     return { ...v, geringstes: o.preis.geringstes ? o.preis.geringstes / o.wfl : null, schaetzwert: o.preis.schaetzwert ? o.preis.schaetzwert / o.wfl : null, mein: o.preis.hoechstgebot ? o.preis.hoechstgebot / o.wfl : null, quelle: PREISE.quelle };
@@ -589,7 +594,7 @@
     };
   }
 
-  const R = { ANNAHMEN: RECHNUNG?.ANNAHMEN, ARTEN, setzeOrte, einstellungenVon, anteilVon, aufbereiten, kandidaten, sichten, objektart, lastenVon, besichtigungVon, mietrecht, preisVon, lageVon, imGebiet, faelle, phase, pakete, ustOption, km };
+  const R = { ANNAHMEN: RECHNUNG?.ANNAHMEN, ARTEN, setzeOrte, einstellungenVon, anteilVon, aufbereiten, kandidaten, sichten, objektart, lastenVon, besichtigungVon, mietrecht, ertragVon, preisVon, lageVon, imGebiet, faelle, phase, pakete, ustOption, km };
   wurzel.REGELN = R;
   if (typeof module !== "undefined" && module.exports) module.exports = R;
 })(typeof globalThis !== "undefined" ? globalThis : this);

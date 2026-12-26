@@ -16,6 +16,13 @@
   H.rund = n => H.zahl(Math.round(n)) + NB + "€";
   H.flaeche = n => { const r = Math.round(n * 10) / 10; return H.zahl(r, Number.isInteger(r) ? 0 : 1) + NB + "m²"; };   // 50,5 m²
   H.prozent = (n, stellen = 0) => { const w = H.zahl(n * 100, stellen); return (stellen ? w.replace(/,?0+$/, "") : w) + NB + "%"; };
+  // Tausenderpunkte und Komma wie in Österreich üblich. „3.6“ gilt auch. Leer: null, keine Zahl: NaN.
+  H.zahlAus = s => {
+    let x = s.replace(/[\s\u00a0€%]|m²/g, ""); if (!x) return null;
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x)) x = x.replace(/\./g, ""); x = x.replace(",", ".");
+    return /^\d+(\.\d+)?$/.test(x) ? Number(x) : NaN;
+  };
+  H.knapp = (w, stellen) => H.zahl(w, stellen).replace(/(,\d*?)0+$/, "$1").replace(/,$/, ""); // 14,50 wird 14,5
   H.text = s => String(s ?? "").replace(/[&<>"']/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[z]);
 
   // Beisammen bleiben: Zahl und Einheit, „1. Jänner“, „Fr 1.1.“, „BG Musterdorf“. Ein Mittelpunkt beginnt nie eine Zeile.

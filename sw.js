@@ -1,28 +1,29 @@
 // Legt das Programm am Gerät ab. Danach kommt jede Datei von dort, ins Netz geht nichts mehr.
 // Nur nach einer neuen Fassung dieser einen Datei sieht der Browser selbst nach. Übernommen wird sie auf Wunsch.
 "use strict";
-const FASSUNG = "e800 3b45";
+const FASSUNG = "e5ee 852a";
 const DATEIEN = {
   "app.webmanifest": "vGfWLNiHxEpDpyU/PU0W5YYEO/NxyScr5tEvKQA9Lgs=",
   "bild-180.png": "2Rc1r5Vb/v9sfs+V7Tomeg5xQKrIK+SpbcCUNxoxzIk=",
   "bild-192.png": "mMNZt8gtuyQw9RL1WjFArl29VIaaZePhRR08hSlLvvs=",
   "bild-512.png": "/oFEq5Rt9K9Fn+o5sUI4q02/LWYK44/Lb4rdqR2WcR0=",
-  "index.html": "whCPhNNxCRkCLwt9kLS3z8mncBO4HH4LxLt4xQqDxr0=",
-  "programm/ansichten.js": "GsiR39pGaq/lJ2yvUktlZoQYobMfZ10N2gan0/TdiaE=",
-  "programm/app.js": "/JDegkqTW4Q+SHf1pvTYpi18MXooV8X5cnI3RMk0HyU=",
+  "index.html": "N27FCT2RKBKD8wt0Yjzrrf1K2oVP4Q1XVHgBtkUyY8s=",
+  "programm/ansichten.js": "P7qX8RobXf4rPExhsmxxx6hH14W9hxoLiEWyBPcvjxc=",
+  "programm/app.js": "fvmSZbWxug7htWYN/xvNF1TSvAEUNySHWmM2RiKipMc=",
   "programm/bausteine.js": "2MlnuFKia5J5Nxxhq7ILgCIzftyQz4ZdDfR+L5viW/w=",
+  "programm/ertragswert.js": "6giCODKjiDYLto322PIG/xJeBrreY+XrQZHr06pVoeE=",
   "programm/geraet.js": "HTRFvc06UX4sD6M5d8MAv2uEnSke6C0NVn61+Z64Qp8=",
-  "programm/geraetseiten.js": "P8LdV8hkitzgQUhgubM3ch/VcOeukpbEr5lifFKu9uc=",
-  "programm/hilfe.js": "Kx7jHjO+9tHM0DVRVw8r8WUYM8NOqu6ytfWv7AmGonc=",
+  "programm/geraetseiten.js": "VQGuvyalT6Z0tKkuI1gW5Keeeyr+RZUHjXGv0b382Lw=",
+  "programm/hilfe.js": "LpET9nMM/1WwNUczbx7ii2JzO/qItUiwLXb3EugwTQY=",
   "programm/kalender.js": "75urTnKUZ0FQkN+0kd9+8ZeAmLLC918ZoeZJZ/0PhiA=",
   "programm/karte.js": "b5S4uIowjHe9oR24BI2dVpqDsb3dbpWRyK3S6ttZtMY=",
   "programm/landkarte.js": "q+aFnHTOkVOPPvjtgBlipknA7oLBnkRGTwTmsBu4Ztg=",
   "programm/paket.js": "xOccs0aYxYz76fLlG73NPdIeDiFSU+ZJD+nWQyc4PyQ=",
   "programm/preise.js": "FkJGWvoims4XoAw/+9Oqf9KwRZgFjYkC1NNpVdJK1W4=",
-  "programm/recht.js": "U3tqvClTBLnP70GHTT1HHqiOb/8rZYtGyGU0dSkRVI4=",
-  "programm/regeln.js": "J1f81XY0OBmOwGtt2VGaVMyAt7mNuWPkRlPMI1kFM78=",
+  "programm/recht.js": "zPcOkVl7dXTEQ/wucp9+jaRQ6hDCknCRs9d5gP6C2k4=",
+  "programm/regeln.js": "sph25cXAYvhl+UkWu9uQH+s03Kp+jqc2gBJi7iryckQ=",
   "programm/schloss.js": "mO9ekIDVvxFtUrwmX3MPgMl4YDxZM1Efjj46xFR81hU=",
-  "programm/stil.css": "IOn/2Ba/svDWA/TvKfymCjgmZPuiOp2IKAFKVhqvvEE=",
+  "programm/stil.css": "lBldd4BJUrL0Af4TAqYX/hTX5fGlzCCfkeMHVLCIG1c=",
   "programm/zeichen.js": "Om4NubUF28U5piz3skCL2TtSsfaigm0TKzMIfRTAdow="
 }; // Name und Prüfsumme (SHA-256)
 const LAGER = "programm-" + FASSUNG, WURZEL = new URL("./", self.location.href);

@@ -17,7 +17,8 @@
     7: { frei: "In Vorbehaltsgemeinden ist zu erklären, dass kein neuer Freizeitwohnsitz entsteht.", bau: "Unbebauter Baugrund muss innerhalb einer gesetzlichen Frist bebaut werden.", zuschlag: "Der Zuschlag gilt erst mit der Entscheidung oder Bestätigung der Grundverkehrsbehörde.", quelle: "TGVG 1996 §§\u00a011, 14a und 19" },
     8: { frei: "Der Erwerb zu Ferienzwecken ist eigens geregelt. Vor dem Bieten bei der Gemeinde fragen.", bau: "Beim Erwerb von unbebautem Baugrund ist zu erklären, dass innerhalb der gesetzlichen Frist gebaut wird.", zuschlag: "Der Zuschlag gilt erst mit Genehmigung oder Erklärung.", quelle: "Vbg. GVG §§\u00a02, 6a und 19" },
   };
-  const RECHT = { LAND, RICHTWERT, BEFRISTET, GRUNDVERKEHR, UEBERBOTSFEST: 0.75, UEBERBOT: 1.25, NEBENKOSTEN: 0.046 };
+  const hoechstmiete = land => Math.floor(RICHTWERT[land] * BEFRISTET * 100) / 100 || null; // Altbau, befristet, je m² und Monat
+  const RECHT = { hoechstmiete, LAND, RICHTWERT, BEFRISTET, GRUNDVERKEHR, UEBERBOTSFEST: 0.75, UEBERBOT: 1.25, NEBENKOSTEN: 0.046 };
   wurzel.RECHT = RECHT;
   if (typeof module !== "undefined" && module.exports) module.exports = RECHT;
 })(typeof globalThis !== "undefined" ? globalThis : this);
