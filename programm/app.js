@@ -358,11 +358,11 @@
   // Ertragswert am Objekt: rechnet beim Tippen mit. Ungültiges wird erst beim Verlassen des Feldes erklärt und nie übernommen.
   function ertragFeld(f, fertig) {
     const o = aktuell(), k = f.dataset.ertrag, [von, bis] = window.ERTRAGSWERT.GRENZEN[k] || []; if (!o?.ertrag) return;
-    let w = k === "bis" ? f.value || null : H.zahlAus(f.value), fehler = "";
+    let w = k === "bis" ? f.value || null : H.zahlAus(f.value), fehler = ""; const prozent = k === "zins";
     if (k === "bis") { if (f.validity.badInput || (w && (w < "2000" || w > "2100"))) fehler = "Dieses Datum passt nicht."; else if (w === o.ertrag.bisVorgabe) w = null; }
     else if (Number.isNaN(w)) fehler = "Das ist keine Zahl. Beispiel: 14,50"; else if (w != null && (w < von || w > bis)) fehler = `Erlaubt sind ${H.knapp(von, 1)} bis ${H.zahl(bis)}.`;
     const satzfeld = document.getElementById(`${f.id}f`); if (fertig || !fehler) { satzfeld.innerHTML = fehler ? `${Z("ungeklaert")}<span>${fehler}</span>` : ""; satzfeld.hidden = !fehler; if (fehler) f.setAttribute("aria-invalid", "true"); else f.removeAttribute("aria-invalid"); }
-    if (fehler) return; if (fertig) f.value = k === "bis" ? w || o.ertrag.bisVorgabe || "" : w == null ? "" : H.knapp(w, 2);
+    if (fehler) return; const roh = w; if (prozent && w != null) w = Math.round(w * 1e4) / 1e6; if (fertig) f.value = k === "bis" ? w || o.ertrag.bisVorgabe || "" : roh == null ? "" : H.knapp(roh, 2);
     if ((o.ertrag.eigen[k] ?? null) === w) return;
     aendern("notizen", n => { const x = (n.objekte[o.id] ||= {}), e = { ...x.ertrag }; if (w == null) delete e[k]; else e[k] = w; if (Object.keys(e).length) x.ertrag = e; else delete x.ertrag; }, true);
     o.ertrag = REGELN.ertragVon(o, S.notizen.objekte[o.id].ertrag, S.einst); const form = f.closest("form"), jetzt = $("#ew-jetzt", form); $("[data-ertragswert]", form).innerHTML = A.ertragWert(o); $("[data-ertragsatz]", app).innerHTML = A.ertragSatz(o); if (jetzt) jetzt.closest("li").hidden = !o.ertrag.fragJetzt;

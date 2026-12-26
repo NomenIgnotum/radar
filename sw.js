@@ -1,17 +1,17 @@
 // Legt das Programm am Gerät ab. Danach kommt jede Datei von dort, ins Netz geht nichts mehr.
 // Nur nach einer neuen Fassung dieser einen Datei sieht der Browser selbst nach. Übernommen wird sie auf Wunsch.
 "use strict";
-const FASSUNG = "e5ee 852a";
+const FASSUNG = "bb00 36fa";
 const DATEIEN = {
   "app.webmanifest": "vGfWLNiHxEpDpyU/PU0W5YYEO/NxyScr5tEvKQA9Lgs=",
   "bild-180.png": "2Rc1r5Vb/v9sfs+V7Tomeg5xQKrIK+SpbcCUNxoxzIk=",
   "bild-192.png": "mMNZt8gtuyQw9RL1WjFArl29VIaaZePhRR08hSlLvvs=",
   "bild-512.png": "/oFEq5Rt9K9Fn+o5sUI4q02/LWYK44/Lb4rdqR2WcR0=",
-  "index.html": "N27FCT2RKBKD8wt0Yjzrrf1K2oVP4Q1XVHgBtkUyY8s=",
-  "programm/ansichten.js": "P7qX8RobXf4rPExhsmxxx6hH14W9hxoLiEWyBPcvjxc=",
-  "programm/app.js": "fvmSZbWxug7htWYN/xvNF1TSvAEUNySHWmM2RiKipMc=",
+  "index.html": "Z0ZuMdU2nTNhzqYmGztkhVtkO6GJEa/tjjZLNQ8yN4I=",
+  "programm/ansichten.js": "2i79PP1BgM9beIhIJJfd5ccXYHmJrj5Pt+Q1lswHwAk=",
+  "programm/app.js": "C2la0BBCZGHS7YJHO3dwQsQ4+GOUpLmWYZG50w3oTf0=",
   "programm/bausteine.js": "2MlnuFKia5J5Nxxhq7ILgCIzftyQz4ZdDfR+L5viW/w=",
-  "programm/ertragswert.js": "6giCODKjiDYLto322PIG/xJeBrreY+XrQZHr06pVoeE=",
+  "programm/ertragswert.js": "dXxctN2ZBbIVZ0l766K2+3/+IjprlKGOP0jwsWqfepk=",
   "programm/geraet.js": "HTRFvc06UX4sD6M5d8MAv2uEnSke6C0NVn61+Z64Qp8=",
   "programm/geraetseiten.js": "VQGuvyalT6Z0tKkuI1gW5Keeeyr+RZUHjXGv0b382Lw=",
   "programm/hilfe.js": "LpET9nMM/1WwNUczbx7ii2JzO/qItUiwLXb3EugwTQY=",
@@ -21,7 +21,7 @@ const DATEIEN = {
   "programm/paket.js": "xOccs0aYxYz76fLlG73NPdIeDiFSU+ZJD+nWQyc4PyQ=",
   "programm/preise.js": "FkJGWvoims4XoAw/+9Oqf9KwRZgFjYkC1NNpVdJK1W4=",
   "programm/recht.js": "zPcOkVl7dXTEQ/wucp9+jaRQ6hDCknCRs9d5gP6C2k4=",
-  "programm/regeln.js": "sph25cXAYvhl+UkWu9uQH+s03Kp+jqc2gBJi7iryckQ=",
+  "programm/regeln.js": "L1AZ7iVjzUi2NuXhdc9JIAWldcWn91vzaJIKE7udCt4=",
   "programm/schloss.js": "mO9ekIDVvxFtUrwmX3MPgMl4YDxZM1Efjj46xFR81hU=",
   "programm/stil.css": "lBldd4BJUrL0Af4TAqYX/hTX5fGlzCCfkeMHVLCIG1c=",
   "programm/zeichen.js": "Om4NubUF28U5piz3skCL2TtSsfaigm0TKzMIfRTAdow="

@@ -290,8 +290,8 @@
     if (f.phase === "ueberbot") { const ende = H.plus(e.bekannt, e.ueberbot_tage || 14); o.ueberbot = { bis: H.werktagDavor(ende), ende, ab: o.preis.ueberbotAb, meistbot: e.meistbot, sicherheit: Math.ceil(o.preis.ueberbotAb * 25) / 100, bekannt: e.bekannt }; }
     if (mr) { o.mietrecht = mr; if (RECHNUNG) o.miete = RECHNUNG.mieteVon(e, l, fakten, mr, einst); o.nachgereiht = profil.altbau === "nachreihen" && mr.art === "richtwert"; }
     const r = einst.fertig ? fertig(einst.fertig[f.id]) : RECHNUNG.rechnen(profil, o, einst); o.preis.hoechstgebot = r.hoechstgebot; if (r.fehlt) o.preis.fehlt = r.fehlt; o.rechnung = r.rechnung;
-    if (mr) { // Ertragswert: am iPhone kommt die Vorgabe für die Marktmiete fertig aus dem Paket
-      o.markt = { vorgabe: einst.fertig ? einst.fertig[f.id]?.markt || null : RECHNUNG.mieteVon(e, l, fakten, mr, einst, true), grenze: mr.art === "richtwert" ? RECHT.hoechstmiete(e.land) : null };
+    if (mr) { // Ertragswert: am iPhone kommen die Vorgaben für Marktmiete und Zinssatz fertig aus dem Paket
+      o.markt = { vorgabe: einst.fertig ? einst.fertig[f.id]?.markt || null : RECHNUNG.mieteVon(e, l, fakten, mr, einst, true), zins: einst.fertig ? einst.fertig[f.id]?.zins || null : RECHNUNG.zinsVon(l, einst), grenze: mr.art === "richtwert" ? RECHT.hoechstmiete(e.land) : null };
       o.ertrag = ertragVon(o, notiz.ertrag, einst);
     }
     o.stufe = H.band(o).stufe;
@@ -300,6 +300,8 @@
     Object.assign(o, urteil(o, e)); o.ablauf = ablauf(o, e, notiz, heute);
     return o;
   }
+  // Wie das Gutachten auf seinen Wert kommt (bewertung in gutachten.py), je m² Wohnfläche
+  const WERTE = { ertragswert: "Ertragswert", vergleichswert: "Vergleichswert", sachwert: "Sachwert", preis: "Vergleichspreis", boden: "Grundkostenanteil", herstellung: "Herstellungskosten" };
   const ertragVon = (o, eigen, einst) => ERTRAG.von(o, { eigen, annahmen: einst.ertrag, ...o.markt, heute: H.heute });
   function vergleichspreis(o) {
     const jahr = o.fakten.baubewilligung?.jahr || o.fakten.baujahr?.jahr, v = PREISE.finde(o.bezirk, o.wfl, jahr, !!o.fakten.freiflaeche); if (!v) return null;
@@ -338,6 +340,7 @@
       const k = f.kosten; dazu(C, "Monatliche Kosten", k, k && euro(k.w) + (k.ruecklage ? " mit Rücklage" : "") + (k.heizung ? ", mit Heizung" : ""));
       dazu(C, "Rücklage des Hauses", f.ruecklage, f.ruecklage && euro(f.ruecklage.w));
       const d = f.darlehen; dazu(C, "Darlehen des Hauses", d, d && (typeof d.w === "number" ? euro(d.w) + (d.anteilig ? ", dein Anteil" : ", ganzes Haus") : "keines bekannt"));
+      if (f.bewertung) dazu(C, "Wertermittlung", f.bewertung, WERTE[f.bewertung.w]);
       if (f.miete) dazu(C, "Marktmiete", f.miete, `${zahl(f.miete.w, 2)}${NB}€/m²`);
     }
     if (!grund) { dazu(C, "Heizung", f.heizung); const h = f.hwb; dazu(C, "Heizwärmebedarf", h, h && (typeof h.w === "number" ? `${zahl(h.w, h.w % 1 ? 1 : 0)} kWh/m² im Jahr` : String(h.w))); }
@@ -594,7 +597,7 @@
     };
   }
 
-  const R = { ANNAHMEN: RECHNUNG?.ANNAHMEN, ARTEN, setzeOrte, einstellungenVon, anteilVon, aufbereiten, kandidaten, sichten, objektart, lastenVon, besichtigungVon, mietrecht, ertragVon, preisVon, lageVon, imGebiet, faelle, phase, pakete, ustOption, km };
+  const R = { ANNAHMEN: RECHNUNG?.ANNAHMEN, ARTEN, setzeOrte, einstellungenVon, anteilVon, aufbereiten, kandidaten, sichten, objektart, lastenVon, besichtigungVon, mietrecht, WERTE, ertragVon, preisVon, lageVon, imGebiet, faelle, phase, pakete, ustOption, km };
   wurzel.REGELN = R;
   if (typeof module !== "undefined" && module.exports) module.exports = R;
 })(typeof globalThis !== "undefined" ? globalThis : this);
