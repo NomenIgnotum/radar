@@ -155,6 +155,8 @@
     } catch { /* ohne Internet beim ersten Mal, der nächste Start versucht es wieder */ }
   }
   addEventListener("load", programm);
+  // Beim Start sieht der Browser selbst nach. Liegt die App gesperrt im Hintergrund, startet sie beim Zurückholen nicht neu, deshalb hier.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !T.offen()) P.anmeldung?.update().catch(() => {}); });
 
   window.TRESOR = T; window.PLATZ = P;
 })();
